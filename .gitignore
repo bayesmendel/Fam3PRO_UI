@@ -1,0 +1,90 @@
+# ---------------------------------------------------------------------------
+# Secrets and credentials -- never commit
+# ---------------------------------------------------------------------------
+# R environment variables (database and Gmail credentials are read from here)
+.Renviron
+**/.Renviron
+.Renviron.*
+# Local credential notes
+secrets
+secrets.*
+**/secrets/
+**/test_accounts.txt
+# Google service-account keys (e.g. the Gmail key used for account emails).
+# Listed by pattern instead of ignoring every *.json, because some JSON files
+# may be legitimate app resources.
+**/mylynch-app-*.json
+**/*service-account*.json
+**/*-credentials.json
+**/client_secret*.json
+# Other key/certificate material
+*.pem
+*.key
+*.p12
+# OAuth tokens
+**/.httr-oauth
+**/.secrets/
+
+# ---------------------------------------------------------------------------
+# Databases, dumps, and user/patient data
+# ---------------------------------------------------------------------------
+# Database dumps from the previous maintainer (may contain user data).
+# Schema scripts that hold no data, such as app/setup/*.sql, are tracked.
+sql-db-dump/
+*.dump
+*.sqlite
+*.sqlite3
+*.db
+# Temporary files the app writes at download time
+app/download-pedigrees/*
+!app/download-pedigrees/README.md
+app/download-results/*
+!app/download-results/README.md
+app/data-dictionary/fam3pro-cancer-abbreviations.csv
+app/data-dictionary/fam3pro-gene-list.csv
+app/data-dictionary/*.zip
+app/data-dictionary/*.rds
+app/data-dictionary/*.html
+
+# ---------------------------------------------------------------------------
+# Deployment records and logs (specific to one maintainer's machine/account)
+# ---------------------------------------------------------------------------
+**/rsconnect/
+*.dcf
+*.log
+
+# Google Analytics snippet (site-specific; already commented out in app.R)
+**/google-analytics.html
+
+# ---------------------------------------------------------------------------
+# R / RStudio
+# ---------------------------------------------------------------------------
+.Rproj.user/
+**/.Rproj.user/
+**/.Rhistory
+**/.Rapp.history
+**/.RData
+**/.Ruserdata
+**/*_cache/
+**/cache/
+**/*.utf8.md
+**/*.knit.md
+**/.Rcheck/
+*.tar.gz
+
+# ---------------------------------------------------------------------------
+# Backups and temporary files
+# ---------------------------------------------------------------------------
+**/*_original.R
+**/*_backup.R
+**/*.bak
+**/*.orig
+**/*~
+**/*.swp
+
+# ---------------------------------------------------------------------------
+# OS / tooling
+# ---------------------------------------------------------------------------
+.DS_Store
+**/.DS_Store
+.claude/worktrees/

@@ -46,15 +46,34 @@ library(plotly)
 # access function doc string
 library(gbRd)
 
+# Numeric identifiers are strings, not quantities (so leading zeros are preserved).
+isNumericPedigreeID <- function(x) {
+  is.character(x) && length(x) == 1L && !is.na(x) && grepl("^[0-9]+$", x)
+}
+
 #### UI ####
 ui <- fixedPage(
   
   # Google analytics
-  tags$head(includeHTML(("google-analytics.html"))),
+ # tags$head(includeHTML(("google-analytics.html"))),
   
   # style sheet
   tags$head(tags$link(rel = "stylesheet", type = "text/css", href = "styles.css")),
   
+  tags$head(tags$script(HTML("$(function() {
+    var ids = '#pedID, #newPedName';
+    $(ids).attr({inputmode: 'numeric', pattern: '[0-9]*', autocomplete: 'off'});
+    $(document).on('beforeinput', ids, function(e) {
+      var ev = e.originalEvent;
+      if (ev && ev.data && /[^0-9]/.test(ev.data)) e.preventDefault();
+    });
+    $(document).on('paste', ids, function(e) {
+      var ev = e.originalEvent;
+      var text = ev.clipboardData && ev.clipboardData.getData('text');
+      if (text && /[^0-9]/.test(text)) e.preventDefault();
+    });
+  });"))),
+
   # allows shinyjs commands
   useShinyjs(),
   
@@ -65,12 +84,12 @@ ui <- fixedPage(
   tags$head(includeScript(path="www//pedigreejs//build//pedigreejs.v2.1.0-rc9-customized-for-F3PI-4.js")),
   
   # wait bars/spinners
-  shinybusy::add_busy_bar(color = "blue", height = "8px"),
+  shinybusy::add_busy_bar(color = "#1FA3A3", height = "4px"),
   shinybusy::use_busy_spinner(position = "full-page"),
   
   
   # title and log-out button
-  titlePanel(
+  div(class = "app-header", titlePanel(
     title = 
       tagList(
         span(
@@ -83,7 +102,7 @@ ui <- fixedPage(
         )
       ),
     windowTitle = app.title
-  ),
+  )),
   
   #### UI: Log-in tabs ####
   conditionalPanel("!output.loggedIn",
@@ -127,37 +146,33 @@ ui <- fixedPage(
         # bot check passed
         conditionalPanel(condition = "output.botCheck1",
           h3("Create Account"),
-          p("Complete the form below to create a user account."),
+          p("Complete all fields below to create a research-use account. Use your own name and your organization details; do not enter patient information."),
+          registrationProfileUI(),
           
           # user name
           p("Usernames can only contain lowercase letters, numbers, 
-            and underscores (_) and less than 60 characters."),
+            and underscores (_), with a maximum of 49 characters."),
           textInput(inputId = "newUsername",
                     label = "New Username",
                     placeholder = "Enter a new username"),
           
-          # add managers, optionally
-          p("Optionally, you can add one or more managers who will be able to view and 
-            download any pedigrees you save to your user account. This is useful for 
-            studies that have multiple providers enrolling patients into the same study. 
-            Your manager(s) must have already created their own user account(s) with 'manager' 
-            level permissions."),
-          selectizeInput("selManagers1", label = "Enter managers' usernames:",
-                         selected = "",
-                         choices = "",
-                         multiple = TRUE,
-                         options = list(create=TRUE)),
-          
+          tags$details(tags$summary("Optional: managers for study accounts"),
+            p("Managers can access pedigrees saved to your account. Only add a manager if this is intended."),
+            selectizeInput("selManagers1", label = "Managers' usernames", selected = "", choices = "",
+              multiple = TRUE, options = list(create = TRUE))
+          ),
+
           # email address
           textInput(inputId = "newEmail",
-                    label = "Email Address",
-                    placeholder = "Enter your email address"),
+                    label = "Business Email Address",
+                    placeholder = "Enter your business email address"),
           textInput(inputId = "newEmail2",
                     label = "Re-enter your email address",
                     placeholder = "Re-enter your email address"),
            
+          registrationVerificationUI(),
           # set password
-          p("Password reauirements: 1. Your password must be at least 8 character in length 
+          p("Password requirements: 1. Your password must be at least 8 character in length 
             2. Your password must contain one of each: lowercase letter (a-z), upper case letter (A-Z), 
             number (0-9), and symbol (example: !, @, #, $)"),
           passwordInput(inputId = "newPassword",
@@ -171,11 +186,13 @@ ui <- fixedPage(
           ),
           
           
+          registrationConsentUI(),
           # Agree to terms
-          checkboxInput("agreeTerms", 
-                        label = "By creating a user account and clicking 'Submit',
-                        I agree to the terms and conditions",
-                        value = FALSE),
+          div(class = "signup-consents",
+            checkboxInput("agreeTerms", 
+              label = "By creating a user account and clicking 'Submit', I agree to the terms and conditions",
+              value = FALSE, width = "100%")
+          ),
           
           
           # Terms and Conditions button
@@ -237,6 +254,16 @@ ui <- fixedPage(
       ##### UI: Home ####
       tabPanel(title = "Home",
         h3("Home"),
+        h4("What would you like to assess?"),
+        radioButtons("workflowType", label = NULL,
+          choices = c(
+            "Carrier and Cancer Risk Assessment Based on Pedigree" = "full",
+            "Cancer Risk Assessment for Carriers With Pedigree" = "carrier_pedigree",
+            "Cancer Risk Assessment for Carriers Without Pedigree (If you have a positive genetic test result and have not entered a pedigree, start here.)" = "individual"),
+          selected = "full", width = "100%"),
+        p("Use the first option to estimate carrier probabilities and cancer risks from family history. If you already have a pathogenic or likely pathogenic variant, choose whether to include your family history."),
+        actionButton("startWorkflow", "Continue"),
+        p("Both options use Fam3PRO. Full pedigree is available even if you have a positive genetic test."),
         h4("What is Fam3PRO?"),
         p("Fam3PRO, created by the BayesMendel Lab at Dana-Farber Cancer Institute,
           is a multi-cancer/multi-gene risk prediction model which utilizes family history
@@ -304,6 +331,7 @@ ui <- fixedPage(
         br(),
         
         h4("Privacy"),
+        p("Registration collects your name, organization, business contact details and agreement acknowledgements. These are account-holder details, not patient information."),
         p("This website is not authorized to store any identifiable patient data including, but not limited to, 
           patient names (including parts of names or initials), ages above 89, medical record numbers (MRNs), 
           months and days of birth, diagnoses, surgeries, enrollment, or other dates (years are okay), location, contact information, or 
@@ -336,6 +364,7 @@ ui <- fixedPage(
         )
       ), # end of tab
       
+      tabPanel("Carrier cancer risk", individualRiskUI("individual")),
       ##### UI: Manage Pedigrees ####
       tabPanel("Manage Pedigrees",
         h3("Manage My Pedigrees"),
@@ -437,7 +466,7 @@ ui <- fixedPage(
           tabPanel("Copy",
             h4("Copy A Pedigree"),
             p("This screen allows you to take a pedigree saved to your user account and 
-              create a copy of it under a new name."),
+              create a copy of it under a new numeric ID."),
             
             # for admins and managers, select the user account to copy from first
             conditionalPanel("output.admin | output.manager",
@@ -462,8 +491,8 @@ ui <- fixedPage(
                   selectInput(inputId = "selectUserForCopyTo", label = "Select a user account to copy to:", 
                               choices = c(""))
                 ),
-                textInput("newPedName", label = "New pedigree name:"),
-                h5("Privacy note: the new pedigree name cannot contain identifying information.", 
+                textInput("newPedName", label = "New pedigree ID (digits only):"),
+                h5("Use digits only (0–9). Do not use medical record numbers, dates of birth, or other identifying information.", 
                    style = "color:blue"),
                 textOutput("validPedID"),
                 textOutput("waitCopy"),
@@ -679,16 +708,16 @@ ui <- fixedPage(
                 p("Enter the ", textOutput("rop2", inline = T), "demographic information below."),
                 
                 # PedigreeID
-                textInput("pedID", label = h5("Unique Pedigree ID:"),
+                textInput("pedID", label = h5("Unique Pedigree ID (digits only):"),
                           value = "",
                           width = "225px"),
                 conditionalPanel("!output.showPed",
-                  h5("Privacy note: the ID number cannot contain identifying information.",
+                  h5("Use digits only (0–9). Do not use medical record numbers, dates of birth, or other identifying information.",
                      style = "color:blue")
                 ),
                 conditionalPanel("output.nonUniqPedID",
                   h5("Your account already has a pedigree with this ID number, 
-                     choose another name or delete the existing pedigree first.",
+                     choose another ID or delete the existing pedigree first.",
                      style = "color:red")
                 ),
                 
@@ -1561,17 +1590,61 @@ ui <- fixedPage(
 globalCounter <- reactiveVal(0)
 sessionList <- reactiveValues(activeSessions = list())
 
-server <- function(input, output, session) {
+#server <- function(input, output, session) {
   
   
   #### Connect/Disconnect Database ####
-  conn <- dbConnect(drv = RMariaDB::MariaDB(),
-                    username = Sys.getenv('maria.un'),
-                    password = Sys.getenv('maria.pw'),
-                    host = getHost(),
-                    port = 3306,
-                    dbname = Sys.getenv('dbname'))
-  onStop(function(){ dbDisconnect(conn) })
+  # conn <- dbConnect(drv = RMariaDB::MariaDB(),
+  #                   username = Sys.getenv('maria.un'),
+  #                   password = Sys.getenv('maria.pw'),
+  #                   host = getHost(),
+  #                   port = 3306,
+  #                   dbname = Sys.getenv('dbname'))
+  # onStop(function(){ dbDisconnect(conn) })
+
+server <- function(input, output, session) {
+  loggedInForIndividual <- reactive(isTRUE(credentials()$user_auth))
+  individualRiskServer("individual", authorized = loggedInForIndividual,
+    workflow = reactive(input$workflowType),
+    goFull = function() {
+      updateRadioButtons(session, "workflowType", selected = "full")
+      updateNavbarPage(session, "navbarTabs", selected = "Manage Pedigrees")
+    })
+  observeEvent(input$startWorkflow, {
+    req(loggedIn())
+    updateNavbarPage(session, "navbarTabs", selected =
+      if (identical(input$workflowType, "individual")) "Carrier cancer risk" else "Manage Pedigrees")
+  })
+
+  
+ # readRenviron(path.expand("~/F3PI-local/.Renviron"))
+  
+#  local_dev <- Sys.getenv("F3PI_LOCAL_DEV", unset = "false") == "true"
+  on_connect <- nzchar(Sys.getenv("RSTUDIO_CONNECT")) ||
+    nzchar(Sys.getenv("SHINY_PORT"))
+  
+#  local_env <- path.expand("~/F3PI-local/.Renviron")
+  
+#  if (!on_connect && file.exists(local_env)) {
+#    readRenviron(local_env)
+#  }
+  
+  local_dev <- !on_connect &&
+    tolower(Sys.getenv("F3PI_LOCAL_DEV", unset = "false")) == "true"
+  conn <- DBI::dbConnect(
+    drv = RMariaDB::MariaDB(),
+    username = Sys.getenv("maria.un"),
+    password = Sys.getenv("maria.pw"),
+    host = if (local_dev) "127.0.0.1" else Sys.getenv("host"),
+    port = if (local_dev) 3307L else 3306L,
+    dbname = Sys.getenv("dbname")
+  )
+  
+  onStop(function() {
+    if (exists("conn") && DBI::dbIsValid(conn)) {
+      DBI::dbDisconnect(conn)
+    }
+  })
   
   #### User Accounts ####
   ##### Credentials ####
@@ -1729,6 +1802,7 @@ server <- function(input, output, session) {
   outputOptions(output, 'showFailBotCheck1', suspendWhenHidden = FALSE)
   output$failBotCheck1 <- renderText({ botCheckMsg() })
   
+  signupVerified <- signupVerificationServer(input, output, botPassed = reactive(isTRUE(botCheck1())))
   ##### Create new account ####
   # switch to sign-up tab if sign-up button clicked
   observeEvent(input$signUp, {
@@ -1746,7 +1820,29 @@ server <- function(input, output, session) {
   CredsError <- reactiveVal("None")
   output$CredsError <- renderText({ CredsError() })
   observeEvent(input$createNewUser, {
-    
+    if (!isTRUE(botCheck1())) return()
+    isCredsError(FALSE)
+    profile <- tryCatch(collectRegistrationProfile(input), error = function(e) {
+      CredsError(conditionMessage(e)); isCredsError(TRUE); NULL
+    })
+    if (is.null(profile)) return()
+    if (!isTRUE(signupVerified())) {
+      CredsError("Please verify your business email before creating an account.")
+      isCredsError(TRUE); return()
+    }
+    if (!grepl("^[a-z0-9_]{1,49}$", input$newUsername)) {
+      CredsError("Username must contain 1–49 lowercase letters, numbers or underscores.")
+      isCredsError(TRUE); return()
+    }
+    if (!DBI::dbExistsTable(conn, "registration_profiles")) {
+      CredsError("Registration is temporarily unavailable. Please contact the site administrator.")
+      isCredsError(TRUE); return()
+    }
+    if (DBI::dbExistsTable(conn, input$newUsername) ||
+        DBI::dbExistsTable(conn, paste0(input$newUsername, "_gene_templates"))) {
+      CredsError("This username is unavailable. Please choose another.")
+      isCredsError(TRUE); return()
+    }
     # checks for new credentials
     ub <- getUserbase(conn)
     unCheck <- checkNewUsername(input$newUsername, ub$user)
@@ -1763,9 +1859,25 @@ server <- function(input, output, session) {
                             permissions = "standard",
                             email = input$newEmail,
                             password = sodium::password_store(input$newPassword))
-      dbAppendTable(conn = conn,
-                    name = "user_base",
-                    value = newUser)
+      profile$user <- input$newUsername
+      profile$research_only <- 1L
+      profile$software_agreement <- 1L
+      profile$information_accurate <- 1L
+      profile$accepted_at_utc <- format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
+      profile$agreement_url <- "https://ds.dfci.harvard.edu/fam3pro/form.html"
+      profile$consent_version <- "registration-form-2026-11-18"
+      profile$email_verified <- as.integer(signupVerificationRequired() && isTRUE(signupVerified()))
+      saved <- tryCatch({
+        DBI::dbWithTransaction(conn, {
+          dbAppendTable(conn, "user_base", newUser)
+          dbAppendTable(conn, "registration_profiles", profile)
+        })
+        TRUE
+      }, error = function(e) {
+        CredsError("Account could not be created. Please try again or contact support.")
+        isCredsError(TRUE); FALSE
+      })
+      if (!saved) return()
 
       # optionally, add rows to manager table if the user selected managers
       # and issue warning to user if necessary
@@ -1981,7 +2093,7 @@ server <- function(input, output, session) {
     if(goodCode()){
       return( shiny::tagList(
         p("Thank you. Please reset your password below. 
-          Password reauirements: 1. Your password must be at least 8 character in length 
+          Password requirements: 1. Your password must be at least 8 character in length 
           2. Your password must contain one of each: lowercase letter (a-z), upper case letter (A-Z), 
           number (0-9), and symbol (example: !, @, #, $)" ),
         passwordInput(inputId = "resetPw",
@@ -2919,17 +3031,14 @@ server <- function(input, output, session) {
     
   }, ignoreInit = T, ignoreNULL = T)
   
-  # validate the new pedigree name
+  # Validate both the input and the actual save operation.
   validPedID <- reactive({
     paste(
+      need(isNumericPedigreeID(input$newPedName), "Enter a pedigree ID using digits only (0–9)."),
       need(all(userPedsForCopyTo() != input$newPedName),
-           "Your account already has a pedigree with this ID number, choose another name."),
-      need(input$newPedName != "example_pedigree",
-           "'example_pedigree' is a reserved pedigree name, pick another name."),
+           "Your account already has this pedigree ID. Choose another ID."),
       need(input$newPedName != input$selectCopyPed,
-           "The copy's name cannot be the same as the original."),
-      need(input$newPedName != "",
-           "Provide a name for the new pedigree.")
+           "The copy must have a different pedigree ID.")
     )
   })
   output$validPedID <- renderText({ shiny::validate(validPedID()) })
@@ -2953,6 +3062,10 @@ server <- function(input, output, session) {
   
   # copy the selected pedigrees
   observeEvent(input$copyPed, {
+    if (!isNumericPedigreeID(input$newPedName)) {
+      showNotification("Enter a pedigree ID using digits only (0–9).", type = "error")
+      return()
+    }
     if(length(validPedID()) == 0){
       
       # start the busy spinner to prevent database pull delay from crashing the app
@@ -3754,7 +3867,7 @@ server <- function(input, output, session) {
     # check if minimum information has been entered/conditions met to start a new pedigree
     if(is.null(PED()) &
        newOrLoadFlag() == "new" & 
-       input$pedID != "" & 
+       isNumericPedigreeID(input$pedID) & 
        input$Sex != " " & 
        !is.na(input$Age) & 
        is.null(validAge()) & 
@@ -3837,6 +3950,10 @@ server <- function(input, output, session) {
   
   # initialize the pedigree when the user clicks the "Create pedigree" buttons
   observeEvent(input$createPed, {
+    if (!isNumericPedigreeID(input$pedID) || !isTRUE(pbMinInfo()) || isTRUE(nonUniqPedID())) {
+      showNotification("Enter an unused pedigree ID using digits only (0–9).", type = "error")
+      return()
+    }
     
     # lock fields
     shinyjs::disable("pedID")
@@ -6773,7 +6890,8 @@ server <- function(input, output, session) {
   
   # Enable or disable the Submit button based on the checkbox
   observe({
-    if (isTRUE(input$agreeTerms)) {
+    if (all(vapply(list(input$agreeTerms, input$researchOnly, input$softwareAgreement,
+      input$accurateInfo), isTRUE, logical(1)))) {
       shinyjs::enable("createNewUser")
     } else {
       shinyjs::disable("createNewUser")

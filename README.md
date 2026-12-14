@@ -27,13 +27,34 @@ The R server is continually querying the pedigreejs pedigree JSON object via the
 ## Fam3PRO R package
 The R package itself is not publicly displayed in this repo. If you are planning on embedding the Fam3PRO package into your own tool or if you are pursuing commercial software development that incorporates our software please contact us for information on licensing (https://projects.iq.harvard.edu/bayesmendel/our-software). If you would like to collaborate on research projects using the Fam3PRO R package please contact Giovanni Parmigiani or Danielle Braun for more information or visit our lab website.
 
+## Running the app and configuration
+
+The app entry point is `app/app.R`. Shiny automatically sources every script in `app/R/` when the app starts, so run it with the `app` directory as the working directory (for example `shiny::runApp("app")` from the repository root).
+
+The app needs the Fam3PRO R package, which is not distributed in this repository (see below), plus the packages loaded at the top of `app/app.R`. `app/setup/preflight.R` parses all app scripts and reports missing packages without connecting to the database or sending email.
+
+Credentials are read from environment variables (for example an `.Renviron` file that is **not** committed, or the environment-variable settings on Posit Connect). The code reads these names:
+
+| Variable | Used for |
+|---|---|
+| `maria.un`, `maria.pw`, `host`, `dbname` | MariaDB connection |
+| `F3PI_LOCAL_DEV` | When `"true"` and not running on Posit Connect, connect to `127.0.0.1:3307` instead of `host:3306` |
+| `gmail.json.path`, `gmail.email`, `gmail.noreply.email` | Gmail service account used for account emails (path to the JSON key file, which is not committed) |
+| `F3PI_REQUIRE_EMAIL_VERIFICATION` | Set to `"false"` to turn off business-email verification at signup (default: on) |
+
+Account registration writes to a `registration_profiles` table. `app/setup/create-registration-profile-table.sql` creates it; the app never runs this script itself. Open items before release are tracked in `app/setup/RELEASE-CHECKLIST.md`, and changes to the UI are recorded in `CHANGELOG.md`.
+
 ## App file structure
 
 Everything in the `./app` directory is deployed to the server. The main file is `app.R` which holds the UI and server. The other files and sub-directories in the `./app` are detailed below. `app.R` itself is well commented and has a strict tree structure to aid in development.
 
 - `Fam3PRO_UI_Usage_License.html`: for displaying the contents of the LICENSE for Fam3PRO UI.
 
-- `non.pp.cancer.list.csv`: a list of non-Fam3PRO cancers from the Dana-Farber website.
+- `non.f3p.cancer.list.csv`: a list of non-Fam3PRO cancers from the Dana-Farber website.
+
+- `setup`: one-time database schema script (`create-registration-profile-table.sql`), an offline preflight check (`preflight.R`), and a release checklist. Not loaded by the app.
+
+- `tests`: offline check scripts for the registration and carrier-only workflows (mocked email, no database). Run from the `app` directory, e.g. `source("tests/check-registration.R")`.
 
 - `data-dictionary`: a starter directory which hold files for when a user downloads the data dictionary. Additional files are added upon download and then auto-deleted because they are specific to the user's session/download. A README is included which explains each permanent and temporary file in the directory.
 
@@ -81,7 +102,11 @@ Everything in the `./app` directory is deployed to the server. The main file is 
   
   + `ped-utils.R`: utilities that manage the pedigree structure such as creating a new pedigree, adding a new family members, modifying a family member's data. Functions that need to user a combination of cancer history, genetic testing information, demographics, and/or surgical history are also found here.
   
-  + `pp-utils.R`: utilities for running Fam3PRO and visualizing its results.
+  + `f3p-utils.R`: utilities for visualizing Fam3PRO results (carrier probability and future cancer risk plots).
+
+  + `individual-workflow.R`: UI/server module for cancer risk assessment for a carrier without a pedigree ("Carrier cancer risk" tab).
+
+  + `registration-profile.R`: registration profile fields, consent checks, and business-email verification used at account creation.
   
   + `surg-utils.R`: utilities for managing surgical history.
   
