@@ -4,17 +4,23 @@ This file tracks changes to the Fam3PRO user interface (this R Shiny app).
 Entries are dated. The UI has no formal version number yet. The Fam3PRO
 R package version is separate and is **not** a UI version.
 
-## 2026-12-14 — Baseline snapshot of the current UI
+Release tags: `ui-legacy-baseline` (retroactive historical snapshot) and
+`ui-2026-12-14` (current baseline). Tags are created after the corresponding
+code is on `main`.
+
+## 2026-12-14 — Baseline snapshot of the current UI (`ui-2026-12-14`)
 
 This entry records the UI code as it stood on the maintainer's development
-machine before the next round of UI changes. It adds **no new features**:
-everything listed below already existed in the local working copy (files last
-modified October–November 2026) but had not yet been committed to this
-repository. The repository's earlier history (inherited from
-`bayesmendel/PPI`) remains the record of older work.
+machine before the next round of UI changes. This release records previously
+developed UI updates; no additional functionality was implemented as part of
+the repository sync. Everything listed below already existed in the local
+working copy (files last modified October–November 2026) but had not yet been
+committed to this repository.
 
 Nothing in UI behavior, database-connection logic, or risk-calculation logic
 was changed while preparing this snapshot, and no R packages were upgraded.
+Equivalence with the code currently deployed on Posit Connect has **not** been
+verified.
 
 ### Code brought into the repository
 
@@ -60,3 +66,25 @@ was changed while preparing this snapshot, and no R packages were upgraded.
   recorded in this repository.
 - Planned next: cancer-type filtering, noncarrier risk in the results table,
   a shared y-axis across plots, and improved contact information.
+
+## Retroactive snapshot — UI as of April 2025 (`ui-legacy-baseline`)
+
+This entry was written retroactively on 2026-12-14; no change log was kept
+before then. It describes the repository state at commit `c9fb4f9` (the tip of
+`main` before the 2026-12-14 sync), which was inherited from
+`bayesmendel/PPI`. Earlier work is recorded only in the commit history.
+
+Last app-code changes in this snapshot, taken from commit messages:
+
+- 2025-04-02 — updated user guide; button formatting.
+- 2025-03-27 — muted Fam3PRO console output; terms-and-conditions agreement
+  when logging in or signing up for a new account.
+- 2025-02-28 — moved to Fam3PRO R package v2.0.0 (variables and internal
+  functions renamed to match).
+
+Commits after 2025-04-02 and up to 2025-10-29 changed only README and license
+files and removed unused files (`.gitignore`, `PPI.Rproj`, `task-list.xlsx`,
+`formatNewPerson-examples.R`, superseded pedigreejs builds).
+
+Whether this exact code was the version deployed in production at the time has
+**not** been verified.
