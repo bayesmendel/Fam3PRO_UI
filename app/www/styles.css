@@ -1,36 +1,392 @@
-/* make all tabPanels, but not navbarTabs, smaller*/
-.tabbable > .nav > li > a {padding:5px;}
+/* ==========================================================================
+   Fam3PRO Interface - visual theme
+   Only presentation is changed here; all ids/classes used by the app logic
+   are preserved. Built on top of the default Shiny Bootstrap 3 styles.
+   ========================================================================== */
 
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
+
+:root {
+  --brand:        #10699B;   /* original app blue */
+  --brand-dark:   #0B4F76;
+  --brand-darker: #083A57;
+  --brand-light:  #E8F2F8;
+  --accent:       #1FA3A3;
+  --danger:       #C8333A;
+  --danger-dark:  #A3262C;
+  --text:         #1F2A37;
+  --muted:        #5B6B7C;
+  --border:       #DCE3EA;
+  --bg:           #F4F7FA;
+  --card:         #FFFFFF;
+  --radius:       10px;
+  --radius-sm:    6px;
+  --shadow-sm:    0 1px 2px rgba(16, 42, 67, .06), 0 1px 3px rgba(16, 42, 67, .08);
+  --shadow-md:    0 4px 14px rgba(16, 42, 67, .10);
+}
+
+/* ---------- base ---------- */
+html, body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 14.5px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+body > .container {
+  background: var(--card);
+  margin-top: 24px;
+  margin-bottom: 40px;
+  padding: 0 28px 32px;
+  border-radius: 14px;
+  box-shadow: var(--shadow-md);
+  overflow: visible;
+}
+
+h1, h2, h3, h4, h5, h6 { color: var(--text); font-weight: 600; letter-spacing: -.01em; }
+h3 { font-size: 24px; margin-top: 24px; margin-bottom: 14px; color: var(--brand-darker); }
+h4 { font-size: 18px; margin-top: 22px; color: var(--brand-dark); }
+h5 { font-size: 14.5px; font-weight: 600; }
+p  { color: var(--text); }
+
+a, .action-button.btn-link { color: var(--brand); text-decoration: none; transition: color .15s; }
+a:hover, a:focus { color: var(--brand-darker); text-decoration: underline; }
+
+hr { border-top-color: var(--border); }
+
+/* ---------- header (title bar) ---------- */
+.app-header {
+  margin: 0 -28px 8px;
+  padding: 14px 28px;
+  background: linear-gradient(120deg, var(--brand-darker) 0%, var(--brand) 70%, #1B86BF 100%);
+  border-radius: 14px 14px 0 0;
+}
+.app-header h2 {
+  margin: 0;
+  color: #fff;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 50px;
+  letter-spacing: -.02em;
+}
+.app-header h2 .pull-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  line-height: normal;
+}
+.app-header h2 .pull-right img {
+  background: #fff;
+  border-radius: 8px;
+  padding: 4px 8px;
+  height: 46px !important;
+}
+/* logout button */
+.app-header #logout-button,
+.app-header .btn[style*="background-color:red"] {
+  background: rgba(255, 255, 255, .14) !important;
+  border: 1px solid rgba(255, 255, 255, .6) !important;
+  color: #fff !important;
+  padding: 6px 14px !important;
+  font-size: 14px;
+  border-radius: 999px;
+}
+.app-header #logout-button:hover,
+.app-header .btn[style*="background-color:red"]:hover {
+  background: #fff !important;
+  color: var(--brand-dark) !important;
+}
+
+/* ---------- top navbar (post log-in) ---------- */
+.navbar-default {
+  background: var(--card);
+  border: none;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  margin: 0 -28px 18px;
+  padding: 0 16px;
+  min-height: 54px;
+  box-shadow: 0 2px 6px rgba(16, 42, 67, .04);
+}
+.navbar-default .navbar-brand { display: none; }
+.navbar-default .navbar-nav > li > a {
+  color: var(--muted);
+  font-weight: 500;
+  padding: 17px 16px;
+  border-bottom: 3px solid transparent;
+  transition: color .15s, border-color .15s, background .15s;
+}
+.navbar-default .navbar-nav > li > a:hover,
+.navbar-default .navbar-nav > li > a:focus {
+  color: var(--brand);
+  background: transparent;
+}
+.navbar-default .navbar-nav > .active > a,
+.navbar-default .navbar-nav > .active > a:hover,
+.navbar-default .navbar-nav > .active > a:focus {
+  color: var(--brand);
+  background: transparent;
+  border-bottom-color: var(--brand);
+  font-weight: 600;
+}
+.navbar-default .navbar-nav .dropdown-menu { border-radius: var(--radius-sm); box-shadow: var(--shadow-md); border-color: var(--border); }
+
+/* ---------- secondary tabs (tabsetPanel) : pill style ---------- */
+.tabbable > .nav-tabs {
+  border-bottom: none;
+  background: var(--bg);
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--radius);
+  margin: 6px 0 14px;
+}
+.tabbable > .nav > li > a { padding: 6px 14px; }   /* keeps tabs compact */
+.tabbable > .nav-tabs > li { margin-bottom: 0; }
+.tabbable > .nav-tabs > li > a {
+  border: none !important;
+  border-radius: 7px;
+  color: var(--muted);
+  font-weight: 500;
+  margin-right: 0;
+  transition: background .15s, color .15s;
+}
+.tabbable > .nav-tabs > li > a:hover { background: rgba(16, 105, 155, .08); color: var(--brand); }
+.tabbable > .nav-tabs > li.active > a,
+.tabbable > .nav-tabs > li.active > a:hover,
+.tabbable > .nav-tabs > li.active > a:focus {
+  background: var(--card);
+  color: var(--brand);
+  font-weight: 600;
+  box-shadow: var(--shadow-sm);
+}
+.tab-content { padding-top: 2px; }
+
+/* ---------- buttons ---------- */
+.btn {
+  color: white;
+  background-color: var(--brand);
+  border: 1px solid var(--brand);
+  border-radius: var(--radius-sm);
+  font-weight: 500;
+  padding: 7px 16px;
+  box-shadow: var(--shadow-sm);
+  transition: background-color .15s, border-color .15s, box-shadow .15s, transform .05s;
+}
+.btn:hover, .btn:focus {
+  color: #fff;
+  background-color: var(--brand-dark);
+  border-color: var(--brand-dark);
+  box-shadow: 0 3px 8px rgba(16, 105, 155, .25);
+}
+.btn:active, .btn.active { transform: translateY(1px); box-shadow: none; }
+.btn:focus, .btn:active:focus { outline: none; box-shadow: 0 0 0 3px rgba(16, 105, 155, .25); }
+.btn .fa, .btn .glyphicon, .btn i { margin-right: 4px; }
+.btn[disabled], .btn.disabled { opacity: .55; box-shadow: none; }
+
+/* secondary (white) buttons defined inline in app.R */
+.btn[style*="background-color: white"],
+.btn[style*="background-color:white"]:not(#GetPedJSButton) {
+  color: var(--brand) !important;
+  background-color: #fff !important;
+  border-color: var(--border) !important;
+}
+.btn[style*="background-color: white"]:hover,
+.btn[style*="background-color:white"]:not(#GetPedJSButton):hover {
+  background-color: var(--brand-light) !important;
+  border-color: var(--brand) !important;
+}
+
+/* destructive (red) buttons defined inline in app.R */
+.btn[style*="background-color: red"] {
+  background-color: var(--danger) !important;
+  border-color: var(--danger) !important;
+  color: #fff !important;
+}
+.btn[style*="background-color: red"]:hover {
+  background-color: var(--danger-dark) !important;
+  border-color: var(--danger-dark) !important;
+  box-shadow: 0 3px 8px rgba(200, 51, 58, .3);
+}
+
+/* hidden helper link used to sync pedigreejs - keep invisible */
+#GetPedJSButton { box-shadow: none !important; }
+
+/* ---------- form controls ---------- */
+.form-group { margin-bottom: 16px; }
+.control-label, label { font-weight: 500; color: var(--text); }
+.form-control,
+.selectize-input,
+.selectize-control.single .selectize-input {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  box-shadow: none;
+  min-height: 36px;
+  transition: border-color .15s, box-shadow .15s;
+  background-image: none;
+}
+.form-control:focus,
+.selectize-input.focus {
+  border-color: var(--brand) !important;
+  box-shadow: 0 0 0 3px rgba(16, 105, 155, .15) !important;
+  outline: none;
+}
+.selectize-dropdown { border-color: var(--border); border-radius: 0 0 var(--radius-sm) var(--radius-sm); box-shadow: var(--shadow-md); }
+.selectize-dropdown .active { background: var(--brand-light); color: var(--brand-darker); }
+.selectize-control.multi .selectize-input > div {
+  background: var(--brand-light);
+  color: var(--brand-darker);
+  border-radius: 4px;
+}
+
+input[type="checkbox"], input[type="radio"] { accent-color: var(--brand); }
+.radio label, .checkbox label { font-weight: 400; }
+.shiny-input-radiogroup > .shiny-options-group > .radio { margin-top: 6px; margin-bottom: 6px; }
+
+/* Home: workflow choice radios rendered as selectable cards */
+#workflowType .radio { margin: 0 0 10px; }
+#workflowType .radio label {
+  display: block;
+  padding: 12px 16px 12px 40px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: #fff;
+  cursor: pointer;
+  transition: border-color .15s, background .15s, box-shadow .15s;
+}
+#workflowType .radio label:hover { border-color: var(--brand); background: #FAFCFE; }
+#workflowType .radio input[type="radio"] { margin-left: -24px; margin-top: 5px; }
+#workflowType .radio label:has(input:checked) {
+  border-color: var(--brand);
+  background: var(--brand-light);
+  box-shadow: 0 0 0 1px var(--brand) inset;
+}
+
+details { margin: 8px 0 14px; }
+details > summary { cursor: pointer; color: var(--brand); font-weight: 500; }
+
+/* ---------- panels / cards ---------- */
+.well {
+  background: #FAFCFE;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: none;
+  padding: 16px 20px;
+}
+.well h4:first-child { margin-top: 0; }
+
+/* gene result category panels (inline colours in app.R) */
+.well[style*="MistyRose"]  { background: #FDF1F1 !important; border-left: 4px solid #D9534F; }
+.well[style*="LightGreen"] { background: #EEF8F1 !important; border-left: 4px solid #3F9E5D; }
+.well[style*="AliceBlue"]  { background: #EEF5FB !important; border-left: 4px solid var(--brand); }
+
+/* ---------- log-in screen ---------- */
+#login, .shinyauthr-login, div[id$="login-panel"] {
+  max-width: 460px;
+  margin: 24px auto;
+}
+div[id$="login-panel"] .well,
+#login .well {
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: var(--shadow-md);
+  padding: 24px 28px;
+}
+#loginTabs + .tab-content, #loginTabs ~ .tab-content { padding-top: 6px; }
+.signup-consents { margin: 10px 0; }
+
+/* ---------- tables (DT) ---------- */
+table.dataTable { border-collapse: collapse !important; font-size: 13.5px; }
+table.dataTable thead th {
+  background: var(--bg);
+  color: var(--brand-darker);
+  font-weight: 600;
+  border-bottom: 2px solid var(--border) !important;
+}
+table.dataTable tbody td { border-top: 1px solid #EEF2F6; }
+table.dataTable.stripe tbody tr.odd, table.dataTable.display tbody tr.odd { background-color: #FBFCFD; }
+table.dataTable tbody tr:hover { background-color: var(--brand-light) !important; }
+table.dataTable tbody tr.selected { background-color: #CFE3EF !important; }
+.dataTables_wrapper .dataTables_filter input,
+.dataTables_wrapper .dataTables_length select {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 4px 8px;
+}
+.dataTables_wrapper .dataTables_paginate .paginate_button.current,
+.dataTables_wrapper .dataTables_paginate .paginate_button.current:hover {
+  background: var(--brand) !important;
+  border-color: var(--brand) !important;
+  color: #fff !important;
+  border-radius: var(--radius-sm);
+}
+.dataTables_wrapper .dataTables_paginate .paginate_button:hover {
+  background: var(--brand-light) !important;
+  border-color: var(--border) !important;
+  color: var(--brand) !important;
+}
+
+/* ---------- modals ---------- */
 /* ensure modals fit their contents */
 .modal-dialog { width: fit-content !important; }
+.modal-content { border: none; border-radius: 14px; box-shadow: 0 20px 50px rgba(16, 42, 67, .25); }
+.modal-header { border-bottom: 1px solid var(--border); padding: 16px 22px; }
+.modal-header .modal-title { font-weight: 600; color: var(--brand-darker); }
+.modal-body { padding: 20px 22px; }
+.modal-footer { border-top: 1px solid var(--border); padding: 14px 22px; }
+.modal-backdrop.in { opacity: .45; }
 
-/* make the text which tells the user to wait before doing an action blue*/
-#waitLoad{color: blue;}
-#waitCopy{color: blue;}
-#waitDownload{color: blue;}
-#waitDelete{color: blue;}
-#waitNewPanel{color: blue;}
-
-/* color warning messages red */
-#validPedID{color: red;}
-#validAge{color: red;}
-#validMastAge{color: red;}
-#validHystAge{color: red;}
-#validOophAge{color: red;}
-#validPanelName{color: red;}
-#validDauQty{color: red;}
-#validSonQty{color: red;}
-#validSisQty{color: red;}
-#validBroQty{color: red;}
-#validMAuntQty{color: red;}
-#validMUncQty{color: red;}
-#validPAuntQty{color: red;}
-#validPUncQty{color: red;}
-#validYearInterval{color: red;}
-
-/* standard button formatting */
-.btn {
-	color: white; 
-	background-color: #10699B; 
-	border-color: #10699B
+/* ---------- notifications & tooltips ---------- */
+#shiny-notification-panel { width: 340px; }
+.shiny-notification {
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-md);
+  opacity: 1;
 }
+.tooltip-inner { border-radius: var(--radius-sm); background: var(--brand-darker); padding: 6px 10px; }
+.popover { border-radius: var(--radius); border-color: var(--border); box-shadow: var(--shadow-md); }
+
+/* ---------- status / validation messages ---------- */
+/* text telling the user to wait before doing an action */
+#waitLoad, #waitCopy, #waitDownload, #waitDelete, #waitNewPanel {
+  color: var(--brand);
+  font-weight: 500;
+}
+
+/* warning messages */
+#validPedID, #validAge, #validMastAge, #validHystAge, #validOophAge,
+#validPanelName, #validDauQty, #validSonQty, #validSisQty, #validBroQty,
+#validMAuntQty, #validMUncQty, #validPAuntQty, #validPUncQty,
+#validYearInterval {
+  color: var(--danger);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* soften the plain inline "red" / "blue" text colours */
+[style*="color: red"]:not(.btn), [style*="color:red"]:not(.btn) { color: var(--danger) !important; }
+[style*="color:blue"]:not(.btn), [style*="color: blue"]:not(.btn) { color: var(--brand) !important; }
+
+/* ---------- plots / images ---------- */
+.shiny-plot-output img, .plotly { border-radius: var(--radius-sm); }
+
+/* ---------- misc ---------- */
+::selection { background: rgba(16, 105, 155, .2); }
+.shiny-busy-panel, .busy-bar { z-index: 2000; }
+
+/* bootstrap clearfix pseudo elements would become flex items in the pill tabs */
+.tabbable > .nav-tabs::before, .tabbable > .nav-tabs::after { display: none; }
+
+/* breathing room around stand-alone action buttons */
+#startWorkflow { margin: 6px 0 12px; }
+.shiny-input-container + .btn, .shiny-text-output + .btn { margin-top: 4px; }
+
+/* collapsible panels (shinyBS bsCollapse, e.g. Advanced Settings) */
+.panel-group .panel { border: 1px solid var(--border); border-radius: var(--radius) !important; box-shadow: none; overflow: hidden; }
+.panel-default > .panel-heading { background: var(--bg); border-color: var(--border); padding: 12px 16px; }
+.panel-default > .panel-heading .panel-title { font-weight: 600; color: var(--brand-dark); }
+.panel-default > .panel-heading a:hover { text-decoration: none; color: var(--brand); }
