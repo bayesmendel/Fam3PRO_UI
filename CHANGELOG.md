@@ -8,6 +8,61 @@ Release tags: `ui-legacy-baseline` (retroactive historical snapshot) and
 `ui-2026-12-14` (current baseline). Tags are created after the corresponding
 code is on `main`.
 
+## Unreleased
+
+Changes to the "Carrier cancer risk" (single-person, no pedigree) workflow in
+`app/R/individual-workflow.R`. The risk calculation itself is unchanged; these
+are display, table and export changes.
+
+### Added
+
+- **Cancer view filter: "All cancers" / "Gene-associated cancers".** The
+  gene-associated list comes from the Fam3PRO package's own
+  `checkGeneCancerAssociations` (called on a database built for the tested
+  gene, across all model races and sexes), using the gene's default
+  heterozygous variant; a MUTYH homozygous association does not define the
+  heterozygous display. If the package does not provide the helper or the
+  check fails, the filter option is disabled and all cancers are shown.
+  Contralateral breast cancer, which the helper does not classify, is kept as
+  a separate outcome when the person has a breast cancer history. The filter
+  does not change the risk calculation.
+- **Carrier and noncarrier risks in the table and CSV.** The risk table now
+  shows carrier and noncarrier risk side by side for the selected cancer view.
+  The CSV contains carrier and noncarrier estimates with lower/upper columns
+  (probabilities 0–1; missing values are `NA`). The RDS download also includes
+  the comparison table and the association map/status.
+- `app/setup/check-gene-associations.R` — prints the association map for
+  BRCA1, ATM and MUTYH from the installed Fam3PRO package (no database or
+  email).
+- `app/tests/check-risk-display.R` — offline checks for carrier/noncarrier
+  row alignment, missing reference, `NA` handling, the shared axis, and
+  variant-column matching.
+
+### Changed
+
+- **Shared vertical axis.** Within a cancer view, the "Risk overview" and
+  "Compare carrier and noncarrier risk" plots use the same y-axis, which stays
+  fixed when switching the compared cancer or hiding curves. The selected
+  comparison cancer is kept when the view changes, if it is still available.
+
+### Fixed
+
+- The overview plot now calls `shiny::validate(shiny::need(...))` explicitly,
+  avoiding a clash with `jsonlite::validate` (`jsonlite` is attached after
+  `shiny` in `app.R`), and shows a message when no curves are available in
+  the selected view.
+
+### Testing (local, 2026-12-14)
+
+- `setup/preflight.R`: all app scripts parse; dependency check passes.
+- `tests/check-risk-display.R`, `tests/check-individual.R`,
+  `tests/check-registration.R`: pass (no database; email mocked).
+- `setup/check-gene-associations.R` with Fam3PRO 2.0.6.1: returns association
+  results for BRCA1, ATM and MUTYH.
+- Not yet done: running the app in a browser to check the filter, table, CSV
+  and shared axis interactively; any test against the production database or
+  Posit Connect.
+
 ## 2026-12-14 — Baseline snapshot of the current UI (`ui-2026-12-14`)
 
 This entry records the UI code as it stood on the maintainer's development
