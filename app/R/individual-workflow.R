@@ -12,9 +12,82 @@ riskAxis <- function(values) {
   ticks <- ticks[ticks >= 0 & ticks <= 1]
   if (length(ticks) < 2) ticks <- c(0, upper)
   if (max(ticks) < maximum) ticks <- c(ticks, min(1, upper))
-  list(title = "Future cancer risk", range = c(0, max(ticks)),
+  list(title = "Future cancer risk", range = c(0, max(ticks)), autorange = FALSE,
     tickmode = "array", tickvals = ticks, ticktext = riskPercentText(ticks),
     zeroline = TRUE)
+}
+
+# Use the package's database-level check, not the patient's predicted-risk curves.
+# The supplied package helper compares cumulative NET penetrances over ALL ages
+# present in db, despite its older documentation mentioning age 50.
+individualAssociationColumns <- function(columns, gene) {
+  if (gene %in% columns) return(gene)
+  candidates <- columns[startsWith(columns, paste0(gene, "_")) |
+    startsWith(columns, paste0(gene, "["))]
+  # Single-gene positive tests in this workflow use default heterozygous variants.
+  # Do not let a MUTYH homozygous association define the heterozygous display.
+  hetero <- candidates[grepl("_hetero_", candidates, fixed = TRUE)]
+  if (length(hetero) == 1L) return(hetero)
+  if (length(candidates) == 1L && !grepl("_homo_", candidates, fixed = TRUE))
+    return(candidates)
+  stop("Could not uniquely match the tested gene to its default variant in the association matrix.")
+}
+
+individualAssociationMap <- function(gene, use.mult.variants = FALSE) {
+  ns <- asNamespace("Fam3PRO")
+  if (!exists("checkGeneCancerAssociations", envir = ns, inherits = FALSE))
+    stop("This Fam3PRO installation does not provide checkGeneCancerAssociations.")
+  build <- get("buildDatabase", envir = ns)
+  check <- get("checkGeneCancerAssociations", envir = ns)
+  cancers <- setdiff(Fam3PRO:::MODELPARAMS$Fam3PRO22$CANCERS, "Contralateral")
+  # Supply db explicitly: the helper's db=NULL branch references use.mult.variants
+  # without declaring it as an argument in the version supplied by the maintainer.
+  db <- build(genes = gene, cancers = cancers, use.mult.variants = use.mult.variants)
+  dn <- dimnames(db$penet$penet_c)
+  if (is.null(dn$Gene) || sum(dn$Gene == "SEER") != 1L)
+    stop("Association database must contain exactly one SEER gene reference.")
+  # Deliberately use ALL model races/sexes, matching the helper defaults: this is
+  # a gene-level display list, not a new patient-specific association test.
+  m <- check(db = db, isPlot = FALSE)
+  if (!is.matrix(m) || !is.logical(m) || is.null(rownames(m)) ||
+      is.null(colnames(m)) || anyNA(m))
+    stop("The association helper did not return a named logical matrix.")
+  column <- individualAssociationColumns(colnames(m), gene)
+  if (!all(cancers %in% rownames(m)))
+    stop("The association helper omitted one or more model cancers.")
+  data.frame(Gene = gene, Cancer = cancers, Associated = as.logical(m[cancers, column]),
+    PackageVersion = as.character(utils::packageVersion("Fam3PRO")),
+    Variant = column, Source = "Fam3PRO:::checkGeneCancerAssociations", stringsAsFactors = FALSE)
+}
+
+individualRiskRows <- function(result) {
+  risks <- if (is.list(result)) result$future.risk[["1"]] else NULL
+  if (!is.list(risks)) return(NULL)
+  rows <- lapply(names(risks), function(cancer) {
+    x <- risks[[cancer]]
+    if (!is.data.frame(x) || !all(c("ByAge", "estimate") %in% names(x))) return(NULL)
+    data.frame(Cancer = cancer, x, row.names = NULL)
+  })
+  do.call(rbind, rows)
+}
+
+individualComparisonTable <- function(carrier, reference) {
+  if (is.null(carrier)) return(NULL)
+  select <- function(x, prefix) {
+    if (is.null(x)) return(NULL)
+    stopifnot(!anyDuplicated(x[c("Cancer", "ByAge")]))
+    z <- x[c("Cancer", "ByAge")]
+    for (nm in c("estimate", "lower", "upper"))
+      z[[paste0(prefix, "_", nm)]] <- if (nm %in% names(x)) as.numeric(x[[nm]]) else NA_real_
+    z
+  }
+  left <- select(carrier, "Carrier")
+  right <- select(reference, "Noncarrier")
+  if (is.null(right)) {
+    for (nm in c("estimate", "lower", "upper")) left[[paste0("Noncarrier_", nm)]] <- NA_real_
+    return(left)
+  }
+  merge(left, right, by = c("Cancer", "ByAge"), all = TRUE, sort = TRUE)
 }
 
 individualRiskUI <- function(id) {
@@ -66,18 +139,20 @@ individualRiskUI <- function(id) {
       textOutput(ns("status"))
     ), column(8,
       p("Future risk is measured from the entered current age to the age shown. Estimates are displayed as percentages."),
+      textOutput(ns("referenceStatus")),
+      uiOutput(ns("cancerViewControls")),
+      textOutput(ns("scaleNote")),
       tabsetPanel(
         tabPanel("Risk overview",
           plotly::plotlyOutput(ns("plot"), height = "580px")),
         tabPanel("Compare carrier and noncarrier risk",
           uiOutput(ns("comparisonChoices")),
           p("Solid line: estimated cancer risk with the selected pathogenic variant. Dashed line: estimated risk for a person with no pathogenic variants in the genes included in this model. Both calculations use the same age, sex, race, ancestry, cancer history and risk type."),
-          textOutput(ns("referenceStatus")),
           plotly::plotlyOutput(ns("comparisonPlot"), height = "520px")),
         tabPanel("Risk table", DT::DTOutput(ns("table")))
       ),
       uiOutput(ns("estimateNote")),
-      p("CSV downloads contain probabilities from 0 to 1; the table displays percentages."),
+      p("The table and CSV include carrier and noncarrier risks for the selected cancer view. CSV values are probabilities from 0 to 1; the table displays percentages."),
       downloadButton(ns("csv"), "Download risks CSV"),
       downloadButton(ns("rds"), "Download inputs and results (RDS)"),
       tags$details(tags$summary("Calculation settings"), verbatimTextOutput(ns("details")))
@@ -131,10 +206,11 @@ makeIndividualPedigree <- function(age, sex, gene, race, ancestry,
 individualRiskServer <- function(id, authorized, workflow, goFull) {
   moduleServer(id, function(input, output, session) {
     state <- reactiveValues(result = NULL, pedigree = NULL, table = NULL,
-      reference = NULL, referenceStatus = NULL, plot = NULL, status = "Enter information, then calculate.", settings = NULL)
+      reference = NULL, referenceStatus = NULL, association = NULL, associationStatus = NULL, plot = NULL, status = "Enter information, then calculate.", settings = NULL)
     clear <- function(message = "Inputs changed. Calculate again to see updated results.") {
       state$result <- NULL; state$pedigree <- NULL; state$table <- NULL
       state$plot <- NULL; state$reference <- NULL; state$referenceStatus <- NULL
+      state$association <- NULL; state$associationStatus <- NULL
       state$settings <- NULL; state$status <- message
     }
     observeEvent(input$riskHelp, {
@@ -206,16 +282,17 @@ individualRiskServer <- function(id, authorized, workflow, goFull) {
           random.seed = getDefault("random.seed"), net = identical(input$risk, "net"))
         res <- do.call(f3pResultsAndConsole, c(list(pedigree = ped), opts))
         if (is.null(res) || !is.list(res$future.risk[["1"]])) stop("No future-risk results were returned.")
-        rows <- lapply(names(res$future.risk[["1"]]), function(cancer) {
-          x <- res$future.risk[["1"]][[cancer]]
-          if (!is.data.frame(x) || !all(c("ByAge", "estimate") %in% names(x))) return(NULL)
-          data.frame(Cancer = cancer, x, row.names = NULL)
-        })
-        tab <- do.call(rbind, rows)
+        tab <- individualRiskRows(res)
         if (is.null(tab) || !any(is.finite(tab$estimate))) stop("No finite risk estimates were returned.")
         state$pedigree <- ped; state$result <- res; state$table <- tab
         state$settings <- c(list(package_version = as.character(packageVersion("Fam3PRO"))), opts)
         state$status <- "Calculation complete."
+        tryCatch({
+          state$association <- individualAssociationMap(input$gene, opts$use.mult.variants)
+        }, error = function(e) {
+          state$associationStatus <- conditionMessage(e)
+          warning(conditionMessage(e), call. = FALSE)
+        })
         # Matched noncarrier reference: same pipeline, all model gene tests negative.
         # This is explicitly labelled a noncarrier reference, not population SEER.
         tryCatch({
@@ -248,11 +325,84 @@ individualRiskServer <- function(id, authorized, workflow, goFull) {
         data.frame(Cancer = cancer, Available = !incompatible && finite, Reason = reason)
       }))
     })
+    # Only complete, reviewed metadata enables the association filter for this gene.
+    associationReady <- reactive({
+      req(state$table, state$pedigree)
+      m <- state$association
+      if (is.null(m)) return(FALSE)
+      genes <- Fam3PRO:::MODELPARAMS$Fam3PRO22$GENES
+      gene <- genes[vapply(genes, function(g) isTRUE(state$pedigree[[g]][1] == 1), logical(1))]
+      m <- m[m$Gene %in% gene, , drop = FALSE]
+      all(setdiff(unique(state$table$Cancer), "Contralateral") %in% m$Cancer)
+    })
+    associatedCancers <- reactive({
+      req(isTRUE(associationReady()))
+      genes <- Fam3PRO:::MODELPARAMS$Fam3PRO22$GENES
+      gene <- genes[vapply(genes, function(g) isTRUE(state$pedigree[[g]][1] == 1), logical(1))]
+      m <- state$association
+      m$Cancer[m$Gene %in% gene & m$Associated]
+    })
+    output$cancerViewControls <- renderUI({
+      req(state$table)
+      ready <- isTRUE(associationReady())
+      div(class = "form-group shiny-input-container",
+        tags$label(`for` = session$ns("cancerView"), "Cancers to show"),
+        tags$select(id = session$ns("cancerView"), class = "form-control",
+          tags$option(value = "all", selected = "selected", "All cancers"),
+          tags$option(value = "associated", disabled = if (!ready) "disabled" else NULL,
+            "Gene-associated cancers")),
+        if (!ready) p("The gene-associated view is currently unavailable. All cancers are shown."),
+        if (ready) p("Gene associations follow the Fam3PRO database check across model races and sexes. This display filter does not change the risk calculation."),
+        if (ready && isTRUE(state$pedigree$isAffBC[1] == 1))
+          p("When available, contralateral breast cancer is also included as a separate outcome after a first breast cancer; the association check does not classify this outcome."))
+    })
+    visibleCancers <- reactive({
+      a <- availability()
+      # Keep previously diagnosed outcomes visible as NA; omit sex-incompatible outcomes.
+      cancers <- a$Cancer[a$Reason != "Not applicable for selected model sex"]
+      if (identical(input$cancerView, "associated") && isTRUE(associationReady())) {
+        keep <- associatedCancers()
+        # CBC is excluded by the package helper. Keep it explicitly, as a separate
+        # post-breast-cancer outcome, rather than assigning an invented association.
+        if (isTRUE(state$pedigree$isAffBC[1] == 1)) keep <- union(keep, "Contralateral")
+        cancers <- intersect(cancers, keep)
+      }
+      cancers
+    })
+    filteredAvailability <- reactive({
+      a <- availability()
+      a[a$Cancer %in% visibleCancers(), , drop = FALSE]
+    })
+    # Shared scale within each display view, independent of selected single cancer
+    # and legend clicks. All cancers may expand the scale to avoid clipping.
+    sharedAxis <- reactive({
+      a <- availability()
+      eligible <- a$Cancer[a$Reason != "Not applicable for selected model sex"]
+      anchor <- if (isTRUE(associationReady())) intersect(eligible, associatedCancers()) else eligible
+      if (isTRUE(state$pedigree$isAffBC[1] == 1))
+        anchor <- union(anchor, intersect(eligible, "Contralateral"))
+      combined <- individualComparisonTable(state$table, individualRiskRows(state$reference))
+      vals <- function(cancers) unlist(combined[combined$Cancer %in% cancers,
+        c("Carrier_estimate", "Noncarrier_estimate"), drop = FALSE], use.names = FALSE)
+      values <- vals(anchor)
+      if (!identical(input$cancerView, "associated") || !isTRUE(associationReady()))
+        values <- c(values, vals(eligible))
+      riskAxis(values)
+    })
+    output$scaleNote <- renderText({
+      req(state$table)
+      if (identical(input$cancerView, "associated") && isTRUE(associationReady()))
+        "Both plots share a vertical scale based on the gene-associated outcomes shown. It stays fixed when you switch cancers or hide curves."
+      else
+        "Both plots share a vertical scale covering all displayed outcomes. It stays fixed when you switch cancers or hide curves."
+    })
     output$comparisonChoices <- renderUI({
       req(state$result)
-      a <- availability()
+      a <- filteredAvailability()
       choices <- a$Cancer[a$Available]
-      first <- if (length(choices)) choices[1] else ""
+      previous <- isolate(input$comparisonCancer)
+      first <- if (length(previous) == 1L && previous %in% choices) previous else
+        if (length(choices)) choices[1] else ""
       div(class = "form-group shiny-input-container",
         tags$label(`for` = session$ns("comparisonCancer"), "Cancer to compare"),
         tags$select(id = session$ns("comparisonCancer"), class = "form-control",
@@ -260,7 +410,8 @@ individualRiskServer <- function(id, authorized, workflow, goFull) {
             label <- if (a$Available[i]) a$Cancer[i] else paste0(a$Cancer[i], " — ", a$Reason[i])
             tags$option(value = a$Cancer[i], selected = if (a$Cancer[i] == first) "selected" else NULL,
               disabled = if (!a$Available[i]) "disabled" else NULL, label)
-          })))
+          })),
+        if (!length(choices)) p("No future-risk curves are available in this cancer view."))
     })
     output$estimateNote <- renderUI({
       req(state$table)
@@ -276,15 +427,14 @@ individualRiskServer <- function(id, authorized, workflow, goFull) {
     output$plot <- plotly::renderPlotly({
       req(isTRUE(authorized()), state$table)
       a <- availability()
-      cancers <- a$Cancer[a$Available]
+      cancers <- intersect(a$Cancer[a$Available], visibleCancers())
       x <- state$table[state$table$Cancer %in% cancers & is.finite(state$table$estimate), ]
-      req(nrow(x) > 0)
+      shiny::validate(shiny::need(nrow(x) > 0, "No future-risk curves are available in this cancer view."))
       x$hover <- paste0(x$Cancer, "<br>Age: ", x$ByAge, "<br>Risk: ", riskPercentText(x$estimate))
       plotly::plot_ly(x, x = ~ByAge, y = ~estimate, color = ~Cancer,
         text = ~hover, hoverinfo = "text", type = "scatter", mode = "lines+markers") %>%
         plotly::layout(xaxis = list(title = "Age"),
-          yaxis = list(title = "Future cancer risk", autorange = TRUE,
-            rangemode = "tozero", tickformat = ".3p"),
+          yaxis = sharedAxis(),
           height = 550, margin = list(t = 30, b = 70, l = 70, r = 20))
     })
     output$referenceStatus <- renderText(state$referenceStatus)
@@ -292,11 +442,10 @@ individualRiskServer <- function(id, authorized, workflow, goFull) {
       req(isTRUE(authorized()), state$table, input$comparisonCancer)
       a <- availability()
       cancer <- input$comparisonCancer
-      req(cancer %in% a$Cancer[a$Available])
+      req(cancer %in% intersect(a$Cancer[a$Available], visibleCancers()))
       x <- state$table[state$table$Cancer == cancer & is.finite(state$table$estimate), ]
       req(nrow(x) > 0)
       x$hover <- paste0("Carrier risk<br>Age: ", x$ByAge, "<br>Risk: ", riskPercentText(x$estimate))
-      axisValues <- x$estimate
       fig <- plotly::plot_ly(x, x = ~ByAge, y = ~estimate, name = "Carrier risk",
         text = ~hover, hoverinfo = "text", type = "scatter", mode = "lines+markers", line = list(color = "#2166ac"))
       if (!is.null(state$reference)) {
@@ -304,7 +453,6 @@ individualRiskServer <- function(id, authorized, workflow, goFull) {
         if (is.data.frame(r) && all(c("ByAge", "estimate") %in% names(r))) {
           r <- r[is.finite(r$estimate), , drop = FALSE]
           if (nrow(r)) {
-            axisValues <- c(axisValues, r$estimate)
             r$hover <- paste0("Noncarrier risk<br>Age: ", r$ByAge, "<br>Risk: ", riskPercentText(r$estimate))
             fig <- plotly::add_trace(fig, data = r, x = ~ByAge, y = ~estimate,
               inherit = FALSE, name = "Noncarrier risk", type = "scatter", mode = "lines",
@@ -313,25 +461,33 @@ individualRiskServer <- function(id, authorized, workflow, goFull) {
         }
       }
       plotly::layout(fig, title = cancer, xaxis = list(title = "Age"),
-        yaxis = riskAxis(axisValues),
+        yaxis = sharedAxis(),
         height = 490, legend = list(orientation = "h", y = -0.2))
+    })
+    comparisonTable <- reactive({
+      req(state$table)
+      tab <- individualComparisonTable(state$table, individualRiskRows(state$reference))
+      tab[tab$Cancer %in% visibleCancers(), , drop = FALSE]
     })
     output$table <- DT::renderDT({
       req(isTRUE(authorized()), state$table)
-      tab <- state$table
-      for (nm in intersect(c("estimate", "lower", "upper"), names(tab))) tab[[nm]] <- 100 * as.numeric(tab[[nm]])
-      names(tab)[names(tab) == "estimate"] <- "Risk (%)"
-      names(tab)[names(tab) == "lower"] <- "Lower (%)"
-      names(tab)[names(tab) == "upper"] <- "Upper (%)"
+      tab <- comparisonTable()
+      # Keep the two point estimates side by side; missing estimates remain NA.
+      tab <- tab[c("Cancer", "ByAge", "Carrier_estimate", "Noncarrier_estimate")]
+      tab$Carrier_estimate <- 100 * tab$Carrier_estimate
+      tab$Noncarrier_estimate <- 100 * tab$Noncarrier_estimate
+      names(tab) <- c("Cancer", "By age", "Carrier risk (%)", "Noncarrier risk (%)")
       DT::datatable(tab, rownames = FALSE,
         options = list(pageLength = 10, scrollX = TRUE)) %>%
-        DT::formatRound(columns = c("Risk (%)", "Lower (%)", "Upper (%)"), digits = 3)
+        DT::formatRound(columns = c("Carrier risk (%)", "Noncarrier risk (%)"), digits = 3)
     })
     output$details <- renderPrint({ req(state$settings); state$settings })
     output$csv <- downloadHandler(filename = function() "individual-future-risk.csv",
-      content = function(file) { req(isTRUE(authorized()), state$table); write.csv(state$table, file, row.names = FALSE, na = "NA") })
+      content = function(file) { req(isTRUE(authorized()), state$table); write.csv(comparisonTable(), file, row.names = FALSE, na = "NA") })
     output$rds <- downloadHandler(filename = function() "individual-fam3pro-results.rds",
       content = function(file) { req(isTRUE(authorized()), state$result)
-        saveRDS(list(pedigree = state$pedigree, settings = state$settings, result = state$result, reference = state$reference), file) })
+        saveRDS(list(pedigree = state$pedigree, settings = state$settings, result = state$result, reference = state$reference,
+          comparison = comparisonTable(), association_map = state$association,
+          association_status = state$associationStatus), file) })
   })
 }
