@@ -10,7 +10,7 @@ code is on `main`.
 
 ## Unreleased
 
-### Changed
+### Changed 2026-12-21
 
 - Race, ethnicity, and ancestry inputs now use the same options in the
   "Carrier cancer risk" (without pedigree) tab and in the pedigree
