@@ -91,6 +91,12 @@ et.choices <- c("Unreported/Both" = "Other_Ethnicity",
                 "Hispanic" = "Hispanic", 
                 "Non-Hispanic" = "Non-Hispanic")
 
+# ancestry choices (values are Fam3PRO ancestry categories); unreported
+# ancestry is treated as non-Ashkenazi Jewish
+anc.choices <- c("Non-Ashkenazi Jewish / Unreported" = "nonAJ",
+                 "Ashkenazi Jewish" = "AJ",
+                 "Italian" = "Italian")
+
 #### Cancers ####
 # cancer choices from Fam3PRO
 CANCER.CHOICES <- Fam3PRO:::CANCER_NAME_MAP

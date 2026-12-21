@@ -28,14 +28,11 @@ individualRiskUI <- function(id) {
       numericInput(ns("age"), "Current age", NA, min = min.age, max = max.age, step = 1),
       selectInput(ns("sex"), "Sex",
         c("Select sex" = "", "Female" = "0", "Male" = "1")),
-      selectInput(ns("race"), "Race", choices = c(
-        "All races" = "All_Races", "American Indian or Alaska Native" = "AIAN",
-        "Asian or Pacific Islander" = "Asian", "Black" = "Black", "White" = "White",
-        "Hispanic" = "Hispanic", "White Hispanic" = "WH", "White non-Hispanic" = "WNH"),
-        selected = "All_Races"),
-      selectInput(ns("ancestry"), "Ancestry",
-        c("Ashkenazi Jewish" = "AJ", "Non-Ashkenazi Jewish" = "nonAJ", "Italian" = "Italian"),
-        selected = "nonAJ"),
+      # Same race, ethnicity and ancestry choices as the pedigree workflow.
+      selectInput(ns("race"), "Race", choices = rc.choices, selected = "All_Races"),
+      selectInput(ns("eth"), "Hispanic ethnicity", choices = et.choices,
+        selected = "Other_Ethnicity"),
+      radioButtons(ns("ancestry"), "Ancestry", choices = anc.choices, selected = "nonAJ"),
       selectInput(ns("cancer"), "Any personal history of cancer?",
         c("Select an answer" = "", "No" = "no", "Yes" = "yes", "Unknown" = "unknown")),
       conditionalPanel("input.cancer == 'yes'", ns = ns,
@@ -168,7 +165,7 @@ individualRiskServer <- function(id, authorized, workflow, goFull) {
     })
     observeEvent(workflow(), clear(), ignoreInit = TRUE)
     observeEvent(list(input$gene, input$age, input$sex,
-      input$race, input$ancestry, input$cancer, cancerInputs(), input$risk), {
+      input$race, input$eth, input$ancestry, input$cancer, cancerInputs(), input$risk), {
       clear()
     }, ignoreInit = TRUE)
     observeEvent(authorized(), { if (!isTRUE(authorized())) clear("Please log in.") }, ignoreInit = TRUE)
@@ -191,15 +188,17 @@ individualRiskServer <- function(id, authorized, workflow, goFull) {
           FirstBCTumorSize = optionalText(ci$tumorSize)) else list()
         if (is.null(input$sex) || !input$sex %in% c("0", "1")) stop("Select Sex.")
         if (is.null(input$gene) || !nzchar(input$gene)) stop("Select a gene.")
+        # Combine race and ethnicity as in the pedigree workflow.
+        f3pRace <- getPPRace(input$race, input$eth)
         ped <- makeIndividualPedigree(input$age, as.numeric(input$sex),
-          input$gene, input$race, input$ancestry, history = ci$ages, breast = breast)
+          input$gene, f3pRace, input$ancestry, history = ci$ages, breast = breast)
         # Match the existing app wrapper and retain its package-default settings.
         defaults <- formals(Fam3PRO::Fam3PRO)
         getDefault <- function(name) eval(defaults[[name]], envir = environment(Fam3PRO::Fam3PRO))
         opts <- list(model_spec = "Fam3PRO22", genes = NULL, cancers = NULL,
           max.mut = 2, age.by = 5,
           use.mult.variants = getDefault("use.mult.variants"),
-          breakloop = getDefault("breakloop"), unknown.race = input$race,
+          breakloop = getDefault("breakloop"), unknown.race = f3pRace,
           unknown.ancestry = input$ancestry, allow.intervention = TRUE,
           ignore.proband.germ = FALSE, iterations = 1,
           max.iter.tries = getDefault("max.iter.tries"),

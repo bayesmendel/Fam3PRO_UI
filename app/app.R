@@ -760,11 +760,9 @@ ui <- fixedPage(
                               choices = et.choices,
                               selected = "Other or Unreported",
                               width = "45%"),
-                  h5("Ancestry (check all that apply):"),
-                  div(style = "margin-left:25px",
-                    checkboxInput("ancAJ", label = "Ashkenazi Jewish"),
-                    checkboxInput("ancIt", label = "Italian")
-                  )
+                  radioButtons("ancestry", label = h5("Ancestry:"),
+                               choices = anc.choices,
+                               selected = "nonAJ")
                 )
               ), # end of demographics tab
               
@@ -2782,7 +2780,7 @@ server <- function(input, output, session) {
       # demo
       shinyjs::enable("pedID")
       shinyjs::enable("Sex")
-      for(demo.var in c("pedID", "Sex", "Age", "isDead", "race", "eth", "ancAJ", "ancIt")){
+      for(demo.var in c("pedID", "Sex", "Age", "isDead", "race", "eth", "ancestry")){
         shinyjs::reset(demo.var)
       }
       
@@ -4001,7 +3999,8 @@ server <- function(input, output, session) {
                         cur.age = input$Age, is.dead = input$isDead,
                         sx = input$Sex,
                         rc = input$race, et = input$eth, 
-                        an.aj = input$ancAJ, an.it = input$ancIt))
+                        an.aj = identical(input$ancestry, "AJ"),
+                        an.it = identical(input$ancestry, "Italian")))
       
       # if the mother and father's information cannot be set individually yet (pedigree has not been visualized)
       # then assume they have the same background as the proband

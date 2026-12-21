@@ -8,6 +8,26 @@ Release tags: `ui-legacy-baseline` (retroactive historical snapshot) and
 `ui-2026-12-14` (current baseline). Tags are created after the corresponding
 code is on `main`.
 
+## Unreleased
+
+### Changed
+
+- Race, ethnicity, and ancestry inputs now use the same options in the
+  "Carrier cancer risk" (without pedigree) tab and in the pedigree
+  demographics. The carrier tab now asks for race (including
+  "Other/Unreported/Mixed Race") and Hispanic ethnicity (including
+  "Unreported/Both") separately, and combines them into the Fam3PRO race
+  category the same way the pedigree does. As in the pedigree, "White" with
+  unreported ethnicity is now sent to Fam3PRO as "All_Races"; plain "White" can
+  no longer be selected in the carrier tab.
+- Ancestry is now a single choice in both places: "Non-Ashkenazi Jewish /
+  Unreported" (default), "Ashkenazi Jewish", or "Italian". In the pedigree this
+  replaces the "check all that apply" checkboxes, where checking both Ashkenazi
+  Jewish and Italian silently used Ashkenazi Jewish only. Saved pedigrees load
+  with the same ancestry Fam3PRO used before.
+- Added `app/tests/check-demographics.R` (offline checks of the race/ethnicity
+  mapping and the ancestry input).
+
 ## 2026-12-14 — Baseline snapshot of the current UI (`ui-2026-12-14`)
 
 This entry records the UI code as it stood on the maintainer's development

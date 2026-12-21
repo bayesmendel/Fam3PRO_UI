@@ -1,8 +1,8 @@
 # Run from the app directory: source("tests/check-individual.R")
 library(Fam3PRO)
 library(shiny)
-min.age <- 1
-max.age <- 89
+source("R/vars.R")        # min.age, max.age and the race/ethnicity/ancestry choices
+source("R/demo-utils.R")  # getPPRace()
 source("R/individual-workflow.R")
 ped <- makeIndividualPedigree(45, 0, "BRCA1", "All_Races", "nonAJ")
 stopifnot(nrow(ped) == 1, ped$BRCA1 == 1,
@@ -39,12 +39,22 @@ library(plotly)
 testServer(individualRiskServer, args = list(authorized = reactive(TRUE),
   workflow = reactive("individual"), goFull = function() NULL), {
   session$setInputs(cancer = "no", gene = "BRCA1",
-    age = 45, sex = "0", race = "All_Races", ancestry = "nonAJ", risk = "crude")
+    age = 45, sex = "0", race = "All_Races", eth = "Other_Ethnicity",
+    ancestry = "nonAJ", risk = "crude")
   session$setInputs(run = 1)
-  stopifnot(!is.null(state$result), state$pedigree$BRCA1 == 1)
+  stopifnot(!is.null(state$result), state$pedigree$BRCA1 == 1,
+    state$pedigree$race == "All_Races", state$pedigree$Ancestry == "nonAJ")
+  # Race and ethnicity are combined as in the pedigree workflow (getPPRace).
+  session$setInputs(race = "White", eth = "Non-Hispanic", ancestry = "AJ", run = 2)
+  stopifnot(state$pedigree$race == "WNH", state$pedigree$Ancestry == "AJ",
+    state$settings$unknown.race == "WNH", state$settings$unknown.ancestry == "AJ")
+  session$setInputs(eth = "Hispanic")
+  stopifnot(is.null(state$result), is.null(state$table))
+  session$setInputs(run = 3)
+  stopifnot(state$pedigree$race == "WH")
   session$setInputs(age = 46)
   stopifnot(is.null(state$result), is.null(state$table))
-  session$setInputs(cancer = "yes", run = 2)
+  session$setInputs(cancer = "yes", run = 4)
   stopifnot(is.null(state$result))
 })
 message("Single-person risk equivalence, input validation, and UI invalidation checks passed.")

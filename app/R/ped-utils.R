@@ -836,7 +836,8 @@ saveRelDatCurTab <- function(tped, rel, inp, cr, sr, gr, dupResultGene, sx){
                          cur.age = inp$Age, is.dead = inp$isDead,
                          sx = inp$Sex,
                          rc = inp$race, et = inp$eth, 
-                         an.aj = inp$ancAJ, an.it = inp$ancIt)
+                         an.aj = identical(inp$ancestry, "AJ"),
+                         an.it = identical(inp$ancestry, "Italian"))
     )
     
     # cancer hx
@@ -908,8 +909,8 @@ updateRelInputs <- function(rel.info, ss, user, conn){
   # Non-Fam3PRO races, ethnicity, and ancestries
   updateSelectInput(ss, "race", selected = rel.info$NPPrace)
   updateSelectInput(ss, "eth", selected = rel.info$NPPeth)
-  updateCheckboxInput(ss, "ancAJ", value = rel.info$NPPAJ)
-  updateCheckboxInput(ss, "ancIt", value = rel.info$NPPIt)
+  updateRadioButtons(ss, "ancestry",
+                     selected = ancChoiceFromFlags(rel.info$NPPAJ, rel.info$NPPIt))
   
   # cbc
   for(cbc.var in c("FirstBCType", "AntiEstrogen", "HRPreneoplasia", 

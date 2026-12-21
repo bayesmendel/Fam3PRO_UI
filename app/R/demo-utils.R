@@ -78,6 +78,22 @@ getPPAncestry <- function(aj.anc, it.anc){
   }
 }
 
+#' Ancestry radio button value from stored AJ and Italian ancestry flags
+#'
+#' @param aj.anc Ashkenazi Jewish ancestry flag (`NPPAJ`): 1/`TRUE`, 0/`FALSE` or `NA`.
+#' @param it.anc Italian ancestry flag (`NPPIt`): 1/`TRUE`, 0/`FALSE` or `NA`.
+#' @returns one of the values of `anc.choices`. Ashkenazi Jewish takes
+#' precedence over Italian, as in `getPPAncestry()`.
+ancChoiceFromFlags <- function(aj.anc, it.anc){
+  if(isTRUE(aj.anc == 1)){
+    return("AJ")
+  } else if(isTRUE(it.anc == 1)){
+    return("Italian")
+  } else {
+    return("nonAJ")
+  }
+}
+
 #' Populate race, ethnicity, and ancestry data for individual using another 
 #' relative's information
 #' 
