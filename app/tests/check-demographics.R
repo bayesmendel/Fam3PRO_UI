@@ -10,12 +10,13 @@ source("R/vars.R")
 source("R/demo-utils.R")
 source("R/ped-utils.R")
 
-# Choice values are valid Fam3PRO categories and include an unreported option.
+# Choice values are valid Fam3PRO categories; each list has an unreported
+# option whose label ends in "/Unreported"; nonAJ/unreported is the last ancestry.
 stopifnot(anc.choices %in% Fam3PRO:::ANCESTRY_TYPES,
-  anc.choices[1] == "nonAJ",
-  grepl("unreported", names(anc.choices)[anc.choices == "nonAJ"], ignore.case = TRUE),
-  grepl("unreported", names(rc.choices)[rc.choices == "All_Races"], ignore.case = TRUE),
-  grepl("unreported", names(et.choices)[et.choices == "Other_Ethnicity"], ignore.case = TRUE))
+  tail(anc.choices, 1) == "nonAJ",
+  endsWith(names(anc.choices)[anc.choices == "nonAJ"], "/Unreported"),
+  endsWith(names(rc.choices)[rc.choices == "All_Races"], "/Unreported"),
+  endsWith(names(et.choices)[et.choices == "Other_Ethnicity"], "/Unreported"))
 
 # Every race x ethnicity combination maps to the expected Fam3PRO race
 # (unchanged pedigree-workflow behavior, now also used by the single-person tab).

@@ -80,22 +80,22 @@ min.parent.child.age.diff <- 10
 sex.choices <- c(" "=" ", "Female"="Female", "Male"="Male")
 
 # race choices (different from Fam3PRO's race choices)
-rc.choices <- c("Other/Unreported/Mixed Race" = "All_Races",
+rc.choices <- c("Other/Mixed Race/Unreported" = "All_Races",
                 "American Indian/Alaskan Native" = "AIAN",
                 "Asian/Pacific Islander" = "Asian",
                 "Black" = "Black",
                 "White" = "White")
 
 # ethnicity choices
-et.choices <- c("Unreported/Both" = "Other_Ethnicity",
+et.choices <- c("Both/Unreported" = "Other_Ethnicity",
                 "Hispanic" = "Hispanic", 
                 "Non-Hispanic" = "Non-Hispanic")
 
 # ancestry choices (values are Fam3PRO ancestry categories); unreported
 # ancestry is treated as non-Ashkenazi Jewish
-anc.choices <- c("Non-Ashkenazi Jewish / Unreported" = "nonAJ",
+anc.choices <- c("Italian" = "Italian",
                  "Ashkenazi Jewish" = "AJ",
-                 "Italian" = "Italian")
+                 "Non-Ashkenazi Jewish/Unreported" = "nonAJ")
 
 #### Cancers ####
 # cancer choices from Fam3PRO

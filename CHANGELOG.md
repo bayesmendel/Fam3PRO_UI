@@ -15,14 +15,15 @@ code is on `main`.
 - Race, ethnicity, and ancestry inputs now use the same options in the
   "Carrier cancer risk" (without pedigree) tab and in the pedigree
   demographics. The carrier tab now asks for race (including
-  "Other/Unreported/Mixed Race") and Hispanic ethnicity (including
-  "Unreported/Both") separately, and combines them into the Fam3PRO race
+  "Other/Mixed Race/Unreported") and Hispanic ethnicity (including
+  "Both/Unreported") separately, and combines them into the Fam3PRO race
   category the same way the pedigree does. In the carrier tab, "White" with
   unreported ethnicity, and AIAN, Asian or Black with Hispanic ethnicity, are
   now sent to Fam3PRO as "All_Races", as the pedigree already did; plain
-  "White" can no longer be selected there.
-- Ancestry is now a single choice in both places: "Non-Ashkenazi Jewish /
-  Unreported" (default), "Ashkenazi Jewish", or "Italian". In the pedigree this
+  "White" can no longer be selected there. "Unreported" now comes last in
+  these labels (previously "Other/Unreported/Mixed Race", "Unreported/Both").
+- Ancestry is now a single choice in both places: "Italian", "Ashkenazi
+  Jewish", or "Non-Ashkenazi Jewish/Unreported" (default). In the pedigree this
   replaces the "check all that apply" checkboxes, where checking both Ashkenazi
   Jewish and Italian silently used Ashkenazi Jewish only. Saved pedigrees load
   with the same ancestry Fam3PRO used before.
