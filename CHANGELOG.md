@@ -31,11 +31,14 @@ code is on `main`.
   a race and saves. The stored `NPPrace` and `NPPeth` columns are kept and
   filled from the selected race; the `race` column is authoritative. The
   database structure is unchanged.
-- Ancestry is now a single choice in both places: "Italian", "Ashkenazi
-  Jewish", or "Non-Ashkenazi Jewish/Unreported" (default). In the pedigree this
-  replaces the "check all that apply" checkboxes, where checking both Ashkenazi
-  Jewish and Italian silently used Ashkenazi Jewish only. Saved pedigrees load
-  with the same ancestry Fam3PRO used before.
+- Ancestry in the pedigree is now a single choice: "Other/Unreported" (default),
+  "Ashkenazi Jewish" or "Italian". This replaces the "check all that apply"
+  checkboxes, where checking both Ashkenazi Jewish and Italian silently used
+  Ashkenazi Jewish only. The default is listed first, as for race, and its label
+  no longer says "Non-Ashkenazi Jewish", which also reads as true of Italian
+  families even though Fam3PRO treats Italian as a separate category with its
+  own allele frequencies. Saved pedigrees load with the same ancestry Fam3PRO
+  used before.
 - The pedigree demographics show a note under the ancestry input: ancestry
   selects the BRCA1/BRCA2 allele frequencies, and Ashkenazi Jewish or Italian
   should be selected only when reported. BRCA1 and BRCA2 are the only genes

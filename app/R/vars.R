@@ -109,13 +109,15 @@ et.choices <- c("Both/Unreported" = "Other_Ethnicity",
                 "Hispanic" = "Hispanic", 
                 "Non-Hispanic" = "Non-Hispanic")
 
-# ancestry choices (values are Fam3PRO ancestry categories); unreported
-# ancestry is treated as non-Ashkenazi Jewish
-anc.choices <- c("Italian" = "Italian",
+# ancestry choices (values are Fam3PRO ancestry categories). `nonAJ` is the
+# default and comes first: in Fam3PRO it is the baseline category, covering
+# anyone who is neither Ashkenazi Jewish nor Italian, and unreported ancestry.
+# Its label avoids "non-Ashkenazi Jewish", which also reads as true of Italians.
+anc.choices <- c("Other/Unreported" = "nonAJ",
                  "Ashkenazi Jewish" = "AJ",
-                 "Non-Ashkenazi Jewish/Unreported" = "nonAJ")
+                 "Italian" = "Italian")
 
-# note shown under the ancestry input in both workflows
+# note shown under the ancestry input
 anc.note <- paste("Ancestry is used to select the BRCA1/BRCA2 allele frequencies.",
                   "Select Ashkenazi Jewish or Italian only if the person reports",
                   "that ancestry; otherwise keep the default.")

@@ -19,12 +19,16 @@ stopifnot(identical(unname(race.choices), Fam3PRO:::RACE_TYPES),
   endsWith(names(race.choices)[race.choices == "All_Races"], "/Unreported"),
   grepl("SEER", race.note, fixed = TRUE))
 
-# Ancestry choice values are valid Fam3PRO categories; nonAJ/unreported is the
-# default and comes last. Its note names the genes ancestry actually changes:
-# BRCA1 and BRCA2 are the only genes whose allele frequencies differ by ancestry.
+# Ancestry choice values are valid Fam3PRO categories; nonAJ is the default and
+# comes first, as All_Races does for race, and its label does not name a group
+# (it covers anyone who is neither Ashkenazi Jewish nor Italian). The note names
+# the genes ancestry actually changes: BRCA1 and BRCA2 are the only genes whose
+# allele frequencies differ by ancestry.
 stopifnot(anc.choices %in% Fam3PRO:::ANCESTRY_TYPES,
-  tail(anc.choices, 1) == "nonAJ",
+  anc.choices[[1]] == "nonAJ",
+  Fam3PRO:::UNKNOWN_ANCESTRY == "nonAJ",
   endsWith(names(anc.choices)[anc.choices == "nonAJ"], "/Unreported"),
+  !grepl("Jewish|Italian", names(anc.choices)[anc.choices == "nonAJ"]),
   grepl("BRCA1/BRCA2", anc.note, fixed = TRUE))
 af <- Fam3PRODatabase$AlleleFrequency
 varies <- rownames(af)[apply(af, 1, function(x) diff(range(x)) > 0)]
