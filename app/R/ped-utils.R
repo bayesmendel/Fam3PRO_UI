@@ -300,8 +300,9 @@ labelTwins <- function(tmp.ped, twins){
 #' Default is `FALSE`.
 #' @param cur.age number, the person's current age, if alive, or age of death
 #' @param is.dead logical indicating if person is dead, `FALSE` if alive, `TRUE` if dead.
-#' @param rc string, race, one of `rc.choices`.
-#' @param et string, ethnicity, one of `et.choices`.
+#' @param rc string, Fam3PRO race category, one of `race.choices`. Stored in the
+#' `race` column and used by Fam3PRO; the legacy `NPPrace` and `NPPeth` columns
+#' are filled from it with `nppFromF3pRace()`.
 #' @param an.aj logical, Ashkenazi Jewish Ancestry.
 #' @param an.it logical, Italian Ancestry.
 #' @param m.id number, mother's pedigree ID.
@@ -338,7 +339,6 @@ popPersonData <- function(tmp.ped,
                           cur.age = NULL, 
                           is.dead = NULL, 
                           rc = NULL, 
-                          et = NULL, 
                           an.aj = NULL,
                           an.it = NULL,
                           riskmods.and.ages = NULL,
@@ -445,10 +445,11 @@ popPersonData <- function(tmp.ped,
   if(!is.null(is.dead)){ 
     tmp.ped$isDead[which(tmp.ped$ID == id)] <- ifelse(is.dead, 1, 0) 
   }
-  if(!is.null(rc) & !is.null(et)){ 
-    tmp.ped$race[which(tmp.ped$ID == id)] <- getPPRace(rc, et) 
-    tmp.ped$NPPrace[which(tmp.ped$ID == id)] <- rc
-    tmp.ped$NPPeth[which(tmp.ped$ID == id)] <- et
+  if(!is.null(rc)){
+    npp <- nppFromF3pRace(rc)
+    tmp.ped$race[which(tmp.ped$ID == id)] <- rc
+    tmp.ped$NPPrace[which(tmp.ped$ID == id)] <- npp$race
+    tmp.ped$NPPeth[which(tmp.ped$ID == id)] <- npp$eth
   }
   if(!is.null(an.aj) & !is.null(an.it)){ 
     tmp.ped$Ancestry[which(tmp.ped$ID == id)] <- getPPAncestry(an.aj, an.it) 
@@ -835,7 +836,7 @@ saveRelDatCurTab <- function(tped, rel, inp, cr, sr, gr, dupResultGene, sx){
     return(popPersonData(tmp.ped = tped, id = rel, 
                          cur.age = inp$Age, is.dead = inp$isDead,
                          sx = inp$Sex,
-                         rc = inp$race, et = inp$eth, 
+                         rc = inp$race,
                          an.aj = identical(inp$ancestry, "AJ"),
                          an.it = identical(inp$ancestry, "Italian"))
     )
@@ -906,9 +907,9 @@ updateRelInputs <- function(rel.info, ss, user, conn){
   death.val <- ifelse(rel.info$isDead == 1, TRUE, FALSE)
   updateCheckboxInput(ss, "isDead", value = death.val)
   
-  # Non-Fam3PRO races, ethnicity, and ancestries
-  updateSelectInput(ss, "race", selected = rel.info$NPPrace)
-  updateSelectInput(ss, "eth", selected = rel.info$NPPeth)
+  # race (the Fam3PRO category stored for this person) and ancestry
+  updateSelectInput(ss, "race",
+                    selected = ifelse(is.na(rel.info$race), "All_Races", rel.info$race))
   updateRadioButtons(ss, "ancestry",
                      selected = ancChoiceFromFlags(rel.info$NPPAJ, rel.info$NPPIt))
   

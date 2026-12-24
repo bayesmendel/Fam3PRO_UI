@@ -751,15 +751,12 @@ ui <- fixedPage(
                 # once a pedigree exists, show other demographic options
                 conditionalPanel("output.pedExists",
                   
-                  # race, ethnicity, and ancestry inputs
+                  # race and ancestry inputs
                   selectInput("race", label = h5("Race:"),
-                              choices = rc.choices,
-                              selected = "Other or Unreported",
+                              choices = race.choices,
+                              selected = "All_Races",
                               width = "45%"),
-                  selectInput("eth", label = h5("Hispanic Ethnicity:"),
-                              choices = et.choices,
-                              selected = "Other or Unreported",
-                              width = "45%"),
+                  helpText(race.note),
                   radioButtons("ancestry", label = h5("Ancestry:"),
                                choices = anc.choices,
                                selected = "nonAJ")
@@ -2780,7 +2777,7 @@ server <- function(input, output, session) {
       # demo
       shinyjs::enable("pedID")
       shinyjs::enable("Sex")
-      for(demo.var in c("pedID", "Sex", "Age", "isDead", "race", "eth", "ancestry")){
+      for(demo.var in c("pedID", "Sex", "Age", "isDead", "race", "ancestry")){
         shinyjs::reset(demo.var)
       }
       
@@ -3987,7 +3984,7 @@ server <- function(input, output, session) {
     userPedsForCopyTo(updated.peds)
   })
   
-  # populate the age, race, ethnicity, and ancestry values in the pedigree whenever the user leaves the demographics tab
+  # populate the age, race, and ancestry values in the pedigree whenever the user leaves the demographics tab
   onDemoTab <- reactiveVal(TRUE)
   observeEvent(input$pedTabs, {
     
@@ -3998,7 +3995,7 @@ server <- function(input, output, session) {
       PED(popPersonData(tmp.ped = PED(), id = input$relSelect, 
                         cur.age = input$Age, is.dead = input$isDead,
                         sx = input$Sex,
-                        rc = input$race, et = input$eth, 
+                        rc = input$race,
                         an.aj = identical(input$ancestry, "AJ"),
                         an.it = identical(input$ancestry, "Italian")))
       

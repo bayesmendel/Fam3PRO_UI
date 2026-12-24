@@ -1,32 +1,26 @@
-#' Combine race and ethnicity into Fam3PRO race categories
-#' 
-#' @param race string, one of the values from `rc.choices`.
-#' @param ethnicity string, one of values from `an.choices`.
-#' @returns a string with the Fam3PRO race category which is one of 
-#' `Fam3PRO:::RACE_TYPES`
-getPPRace <- function(race, ethnicity){
-  if(race == "All_Races"){
-    if(ethnicity %in% c("Other_Ethnicity", "Non-Hispanic")){
-      f3p.race <- "All_Races"
-    } else if(ethnicity == "Hispanic"){
-      f3p.race <- "Hispanic"
-    }
-  } else if(race %in% c("AIAN", "Asian", "Black")){
-    if(ethnicity %in% c("Other_Ethnicity", "Non-Hispanic")){
-      f3p.race <- race
-    } else if(ethnicity == "Hispanic"){
-      f3p.race <- "All_Races"
-    }
-  } else if(race == "White"){
-    if(ethnicity == "Non-Hispanic"){
-      f3p.race <- "WNH"
-    } else if(ethnicity == "Hispanic"){
-      f3p.race <- "WH"
-    } else if(ethnicity == "Other_Ethnicity"){
-      f3p.race <- "All_Races"
-    }
+#' Split a Fam3PRO race category into the stored race and ethnicity values
+#'
+#' @param race string, a Fam3PRO race category, one of the values from
+#' `race.choices`. `NA` is allowed.
+#' @returns a list with two components, both `NA` if `race` is `NA`:
+#' - `$race`: one of the values from `rc.choices`.
+#' - `$eth`: one of the values from `et.choices`.
+#'
+#' @details the race selected in the app is stored in the pedigree's `race`
+#' column, which is what Fam3PRO receives. The `NPPrace` and `NPPeth` columns
+#' are kept for backward compatibility only; `race` is authoritative. The two
+#' are not a round trip: a stored `NPPrace`/`NPPeth` pair of
+#' `"White"`/`"Other_Ethnicity"` meant `"All_Races"` in earlier versions of the
+#' app, where `"White"` could not be selected on its own.
+nppFromF3pRace <- function(race){
+  if(length(race) != 1 || is.na(race)){
+    return(list(race = NA_character_, eth = NA_character_))
   }
-  return(f3p.race)
+  switch(race,
+         "Hispanic" = list(race = "All_Races", eth = "Hispanic"),
+         "WH" = list(race = "White", eth = "Hispanic"),
+         "WNH" = list(race = "White", eth = "Non-Hispanic"),
+         list(race = race, eth = "Other_Ethnicity"))
 }
 
 #' Combine Fam3PRO race categories of parents to get child's race
@@ -121,14 +115,13 @@ assumeBackground <- function(tmp.ped, assume.from = NULL, id = NULL){
   }
   
   # reference proband's race and ancestry info for later
-  NPPrace <- tmp.ped$NPPrace[which(tmp.ped$ID == assume.from)]
-  NPPeth <- tmp.ped$NPPeth[which(tmp.ped$ID == assume.from)]
+  f3p.race <- tmp.ped$race[which(tmp.ped$ID == assume.from)]
   NPPAJ <- tmp.ped$NPPAJ[which(tmp.ped$ID == assume.from)]
   NPPIt <- tmp.ped$NPPIt[which(tmp.ped$ID == assume.from)]
   
   # update the pedigree and return it
   popPersonData(tmp.ped = tmp.ped, id = id, 
-                rc = NPPrace, et = NPPeth, 
+                rc = f3p.race,
                 an.aj = NPPAJ, an.it = NPPIt)
 }
 

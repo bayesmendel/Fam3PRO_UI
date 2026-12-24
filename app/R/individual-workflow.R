@@ -28,10 +28,9 @@ individualRiskUI <- function(id) {
       numericInput(ns("age"), "Current age", NA, min = min.age, max = max.age, step = 1),
       selectInput(ns("sex"), "Sex",
         c("Select sex" = "", "Female" = "0", "Male" = "1")),
-      # Same race, ethnicity and ancestry choices as the pedigree workflow.
-      selectInput(ns("race"), "Race", choices = rc.choices, selected = "All_Races"),
-      selectInput(ns("eth"), "Hispanic ethnicity", choices = et.choices,
-        selected = "Other_Ethnicity"),
+      # Same race and ancestry choices as the pedigree workflow.
+      selectInput(ns("race"), "Race", choices = race.choices, selected = "All_Races"),
+      helpText(race.note),
       radioButtons(ns("ancestry"), "Ancestry", choices = anc.choices, selected = "nonAJ"),
       selectInput(ns("cancer"), "Any personal history of cancer?",
         c("Select an answer" = "", "No" = "no", "Yes" = "yes", "Unknown" = "unknown")),
@@ -165,7 +164,7 @@ individualRiskServer <- function(id, authorized, workflow, goFull) {
     })
     observeEvent(workflow(), clear(), ignoreInit = TRUE)
     observeEvent(list(input$gene, input$age, input$sex,
-      input$race, input$eth, input$ancestry, input$cancer, cancerInputs(), input$risk), {
+      input$race, input$ancestry, input$cancer, cancerInputs(), input$risk), {
       clear()
     }, ignoreInit = TRUE)
     observeEvent(authorized(), { if (!isTRUE(authorized())) clear("Please log in.") }, ignoreInit = TRUE)
@@ -188,17 +187,16 @@ individualRiskServer <- function(id, authorized, workflow, goFull) {
           FirstBCTumorSize = optionalText(ci$tumorSize)) else list()
         if (is.null(input$sex) || !input$sex %in% c("0", "1")) stop("Select Sex.")
         if (is.null(input$gene) || !nzchar(input$gene)) stop("Select a gene.")
-        # Combine race and ethnicity as in the pedigree workflow.
-        f3pRace <- getPPRace(input$race, input$eth)
+        # The selected race is the Fam3PRO race category, as in the pedigree workflow.
         ped <- makeIndividualPedigree(input$age, as.numeric(input$sex),
-          input$gene, f3pRace, input$ancestry, history = ci$ages, breast = breast)
+          input$gene, input$race, input$ancestry, history = ci$ages, breast = breast)
         # Match the existing app wrapper and retain its package-default settings.
         defaults <- formals(Fam3PRO::Fam3PRO)
         getDefault <- function(name) eval(defaults[[name]], envir = environment(Fam3PRO::Fam3PRO))
         opts <- list(model_spec = "Fam3PRO22", genes = NULL, cancers = NULL,
           max.mut = 2, age.by = 5,
           use.mult.variants = getDefault("use.mult.variants"),
-          breakloop = getDefault("breakloop"), unknown.race = f3pRace,
+          breakloop = getDefault("breakloop"), unknown.race = input$race,
           unknown.ancestry = input$ancestry, allow.intervention = TRUE,
           ignore.proband.germ = FALSE, iterations = 1,
           max.iter.tries = getDefault("max.iter.tries"),

@@ -10,25 +10,34 @@ code is on `main`.
 
 ## Unreleased
 
-### Changed 2026-12-21
+### Changed 2026-12-24
 
-- Race, ethnicity, and ancestry inputs now use the same options in the
+- Race is now one dropdown with the Fam3PRO race categories, the same in the
   "Carrier cancer risk" (without pedigree) tab and in the pedigree
-  demographics. The carrier tab now asks for race (including
-  "Other/Mixed Race/Unreported") and Hispanic ethnicity (including
-  "Both/Unreported") separately, and combines them into the Fam3PRO race
-  category the same way the pedigree does. In the carrier tab, "White" with
-  unreported ethnicity, and AIAN, Asian or Black with Hispanic ethnicity, are
-  now sent to Fam3PRO as "All_Races", as the pedigree already did; plain
-  "White" can no longer be selected there. "Unreported" now comes last in
-  these labels (previously "Other/Unreported/Mixed Race", "Unreported/Both").
+  demographics: "All Races/Other/Unreported", "American Indian/Alaskan Native",
+  "Asian/Pacific Islander", "Black", "White", "Hispanic", "White Hispanic" and
+  "White Non-Hispanic". What the user selects is what Fam3PRO receives.
+  **This changes the race Fam3PRO receives for some entries.** The separate
+  "Hispanic Ethnicity" input is gone; in the pedigree it previously turned
+  "White" with unreported ethnicity, and AIAN, Asian or Black with Hispanic
+  ethnicity, into "All_Races", losing the reported race. Plain "White" and
+  "Hispanic" can now be selected in the pedigree, and the carrier tab keeps the
+  categories it had before.
+- Both places show a note under the race input: race selects the population
+  (SEER/DevCan) cancer rates, which are the noncarrier baseline and may also
+  affect carrier estimates where gene-specific data are limited.
+- Saved pedigrees are not converted. A person loads with the race Fam3PRO
+  already used for them, so existing results do not change until someone selects
+  a race and saves. The stored `NPPrace` and `NPPeth` columns are kept and
+  filled from the selected race; the `race` column is authoritative. The
+  database structure is unchanged.
 - Ancestry is now a single choice in both places: "Italian", "Ashkenazi
   Jewish", or "Non-Ashkenazi Jewish/Unreported" (default). In the pedigree this
   replaces the "check all that apply" checkboxes, where checking both Ashkenazi
   Jewish and Italian silently used Ashkenazi Jewish only. Saved pedigrees load
   with the same ancestry Fam3PRO used before.
-- Added `app/tests/check-demographics.R` (offline checks of the race/ethnicity
-  mapping and the ancestry input).
+- Added `app/tests/check-demographics.R` (offline checks of the race input, the
+  stored race columns, and the ancestry input).
 
 ## 2026-12-14 — Baseline snapshot of the current UI (`ui-2026-12-14`)
 
