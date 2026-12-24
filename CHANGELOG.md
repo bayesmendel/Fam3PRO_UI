@@ -36,10 +36,21 @@ code is on `main`.
   replaces the "check all that apply" checkboxes, where checking both Ashkenazi
   Jewish and Italian silently used Ashkenazi Jewish only. Saved pedigrees load
   with the same ancestry Fam3PRO used before.
-- Both places show a note under the ancestry input: ancestry selects the
-  BRCA1/BRCA2 allele frequencies, and Ashkenazi Jewish or Italian should be
-  selected only when reported. BRCA1 and BRCA2 are the only genes whose allele
-  frequencies differ by ancestry.
+- The pedigree demographics show a note under the ancestry input: ancestry
+  selects the BRCA1/BRCA2 allele frequencies, and Ashkenazi Jewish or Italian
+  should be selected only when reported. BRCA1 and BRCA2 are the only genes
+  whose allele frequencies differ by ancestry.
+- The "Carrier cancer risk" (without pedigree) tab no longer asks for ancestry:
+  ancestry only selects the BRCA1/BRCA2 allele frequencies used to estimate who
+  carries a variant, and in that tab the variant is already known. It now always
+  uses Fam3PRO's default ancestry (`nonAJ`).
+  **This lowers estimates for Ashkenazi Jewish and Italian users of that tab.**
+  The tab enters the other genes as untested and keeps `max.mut = 2`, so
+  Fam3PRO also allowed a small, ancestry-dependent chance of a second BRCA1 or
+  BRCA2 variant. For a fictional 40-year-old woman with a CHEK2 variant, net
+  ovarian risk to age 85 was 3.2% with Ashkenazi Jewish ancestry and is now
+  1.3%. Setting `max.mut = 1` there, so only the known variant is modelled, is
+  still open for discussion.
 - Added `app/tests/check-demographics.R` (offline checks of the race input, the
   stored race columns, and the ancestry input).
 

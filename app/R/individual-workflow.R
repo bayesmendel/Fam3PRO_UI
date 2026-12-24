@@ -17,6 +17,12 @@ riskAxis <- function(values) {
     zeroline = TRUE)
 }
 
+# Ancestry is not collected in this workflow: it only selects the BRCA1/BRCA2
+# allele frequencies used to estimate who carries a variant, and here the variant
+# is already known. "nonAJ" is Fam3PRO's own default, for a person's Ancestry and
+# for unknown.ancestry.
+individual.ancestry <- "nonAJ"
+
 individualRiskUI <- function(id) {
   ns <- NS(id)
   tagList(
@@ -28,11 +34,9 @@ individualRiskUI <- function(id) {
       numericInput(ns("age"), "Current age", NA, min = min.age, max = max.age, step = 1),
       selectInput(ns("sex"), "Sex",
         c("Select sex" = "", "Female" = "0", "Male" = "1")),
-      # Same race and ancestry choices as the pedigree workflow.
+      # Same race choices as the pedigree workflow.
       selectInput(ns("race"), "Race", choices = race.choices, selected = "All_Races"),
       helpText(race.note),
-      radioButtons(ns("ancestry"), "Ancestry", choices = anc.choices, selected = "nonAJ"),
-      helpText(anc.note),
       selectInput(ns("cancer"), "Any personal history of cancer?",
         c("Select an answer" = "", "No" = "no", "Yes" = "yes", "Unknown" = "unknown")),
       conditionalPanel("input.cancer == 'yes'", ns = ns,
@@ -68,7 +72,7 @@ individualRiskUI <- function(id) {
           plotly::plotlyOutput(ns("plot"), height = "580px")),
         tabPanel("Compare carrier and noncarrier risk",
           uiOutput(ns("comparisonChoices")),
-          p("Solid line: estimated cancer risk with the selected pathogenic variant. Dashed line: estimated risk for a person with no pathogenic variants in the genes included in this model. Both calculations use the same age, sex, race, ancestry, cancer history and risk type."),
+          p("Solid line: estimated cancer risk with the selected pathogenic variant. Dashed line: estimated risk for a person with no pathogenic variants in the genes included in this model. Both calculations use the same age, sex, race, cancer history and risk type."),
           textOutput(ns("referenceStatus")),
           plotly::plotlyOutput(ns("comparisonPlot"), height = "520px")),
         tabPanel("Risk table", DT::DTOutput(ns("table")))
@@ -165,7 +169,7 @@ individualRiskServer <- function(id, authorized, workflow, goFull) {
     })
     observeEvent(workflow(), clear(), ignoreInit = TRUE)
     observeEvent(list(input$gene, input$age, input$sex,
-      input$race, input$ancestry, input$cancer, cancerInputs(), input$risk), {
+      input$race, input$cancer, cancerInputs(), input$risk), {
       clear()
     }, ignoreInit = TRUE)
     observeEvent(authorized(), { if (!isTRUE(authorized())) clear("Please log in.") }, ignoreInit = TRUE)
@@ -190,7 +194,7 @@ individualRiskServer <- function(id, authorized, workflow, goFull) {
         if (is.null(input$gene) || !nzchar(input$gene)) stop("Select a gene.")
         # The selected race is the Fam3PRO race category, as in the pedigree workflow.
         ped <- makeIndividualPedigree(input$age, as.numeric(input$sex),
-          input$gene, input$race, input$ancestry, history = ci$ages, breast = breast)
+          input$gene, input$race, individual.ancestry, history = ci$ages, breast = breast)
         # Match the existing app wrapper and retain its package-default settings.
         defaults <- formals(Fam3PRO::Fam3PRO)
         getDefault <- function(name) eval(defaults[[name]], envir = environment(Fam3PRO::Fam3PRO))
@@ -198,7 +202,7 @@ individualRiskServer <- function(id, authorized, workflow, goFull) {
           max.mut = 2, age.by = 5,
           use.mult.variants = getDefault("use.mult.variants"),
           breakloop = getDefault("breakloop"), unknown.race = input$race,
-          unknown.ancestry = input$ancestry, allow.intervention = TRUE,
+          unknown.ancestry = individual.ancestry, allow.intervention = TRUE,
           ignore.proband.germ = FALSE, iterations = 1,
           max.iter.tries = getDefault("max.iter.tries"),
           random.seed = getDefault("random.seed"), net = identical(input$risk, "net"))

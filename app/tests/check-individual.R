@@ -38,15 +38,17 @@ library(plotly)
 testServer(individualRiskServer, args = list(authorized = reactive(TRUE),
   workflow = reactive("individual"), goFull = function() NULL), {
   session$setInputs(cancer = "no", gene = "BRCA1",
-    age = 45, sex = "0", race = "All_Races",
-    ancestry = "nonAJ", risk = "crude")
+    age = 45, sex = "0", race = "All_Races", risk = "crude")
   session$setInputs(run = 1)
   stopifnot(!is.null(state$result), state$pedigree$BRCA1 == 1,
     state$pedigree$race == "All_Races", state$pedigree$Ancestry == "nonAJ")
   # The selected race is sent to Fam3PRO as is, as in the pedigree workflow.
-  session$setInputs(race = "WNH", ancestry = "AJ", run = 2)
-  stopifnot(state$pedigree$race == "WNH", state$pedigree$Ancestry == "AJ",
-    state$settings$unknown.race == "WNH", state$settings$unknown.ancestry == "AJ")
+  # Ancestry is not collected here and stays at Fam3PRO's default.
+  session$setInputs(race = "WNH", run = 2)
+  stopifnot(state$pedigree$race == "WNH", state$pedigree$Ancestry == "nonAJ",
+    state$settings$unknown.race == "WNH",
+    state$settings$unknown.ancestry == "nonAJ",
+    identical(individual.ancestry, Fam3PRO:::UNKNOWN_ANCESTRY))
   session$setInputs(race = "Black")
   stopifnot(is.null(state$result), is.null(state$table))
   session$setInputs(run = 3)
