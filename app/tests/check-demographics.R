@@ -20,10 +20,15 @@ stopifnot(identical(unname(race.choices), Fam3PRO:::RACE_TYPES),
   grepl("SEER", race.note, fixed = TRUE))
 
 # Ancestry choice values are valid Fam3PRO categories; nonAJ/unreported is the
-# default and comes last.
+# default and comes last. Its note names the genes ancestry actually changes:
+# BRCA1 and BRCA2 are the only genes whose allele frequencies differ by ancestry.
 stopifnot(anc.choices %in% Fam3PRO:::ANCESTRY_TYPES,
   tail(anc.choices, 1) == "nonAJ",
-  endsWith(names(anc.choices)[anc.choices == "nonAJ"], "/Unreported"))
+  endsWith(names(anc.choices)[anc.choices == "nonAJ"], "/Unreported"),
+  grepl("BRCA1/BRCA2", anc.note, fixed = TRUE))
+af <- Fam3PRODatabase$AlleleFrequency
+varies <- rownames(af)[apply(af, 1, function(x) diff(range(x)) > 0)]
+stopifnot(all(startsWith(varies, "BRCA1") | startsWith(varies, "BRCA2")))
 
 # Saving a person stores the selected race in the `race` column Fam3PRO uses,
 # and the legacy NPPrace/NPPeth columns keep values the upload check accepts.

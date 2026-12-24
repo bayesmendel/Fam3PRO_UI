@@ -115,6 +115,11 @@ anc.choices <- c("Italian" = "Italian",
                  "Ashkenazi Jewish" = "AJ",
                  "Non-Ashkenazi Jewish/Unreported" = "nonAJ")
 
+# note shown under the ancestry input in both workflows
+anc.note <- paste("Ancestry is used to select the BRCA1/BRCA2 allele frequencies.",
+                  "Select Ashkenazi Jewish or Italian only if the person reports",
+                  "that ancestry; otherwise keep the default.")
+
 #### Cancers ####
 # cancer choices from Fam3PRO
 CANCER.CHOICES <- Fam3PRO:::CANCER_NAME_MAP

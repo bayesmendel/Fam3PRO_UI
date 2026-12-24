@@ -759,7 +759,8 @@ ui <- fixedPage(
                   helpText(race.note),
                   radioButtons("ancestry", label = h5("Ancestry:"),
                                choices = anc.choices,
-                               selected = "nonAJ")
+                               selected = "nonAJ"),
+                  helpText(anc.note)
                 )
               ), # end of demographics tab
               

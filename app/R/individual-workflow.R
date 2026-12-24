@@ -32,6 +32,7 @@ individualRiskUI <- function(id) {
       selectInput(ns("race"), "Race", choices = race.choices, selected = "All_Races"),
       helpText(race.note),
       radioButtons(ns("ancestry"), "Ancestry", choices = anc.choices, selected = "nonAJ"),
+      helpText(anc.note),
       selectInput(ns("cancer"), "Any personal history of cancer?",
         c("Select an answer" = "", "No" = "no", "Yes" = "yes", "Unknown" = "unknown")),
       conditionalPanel("input.cancer == 'yes'", ns = ns,

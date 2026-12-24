@@ -36,6 +36,10 @@ code is on `main`.
   replaces the "check all that apply" checkboxes, where checking both Ashkenazi
   Jewish and Italian silently used Ashkenazi Jewish only. Saved pedigrees load
   with the same ancestry Fam3PRO used before.
+- Both places show a note under the ancestry input: ancestry selects the
+  BRCA1/BRCA2 allele frequencies, and Ashkenazi Jewish or Italian should be
+  selected only when reported. BRCA1 and BRCA2 are the only genes whose allele
+  frequencies differ by ancestry.
 - Added `app/tests/check-demographics.R` (offline checks of the race input, the
   stored race columns, and the ancestry input).
 
