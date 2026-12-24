@@ -93,7 +93,7 @@ race.choices <- c("All Races/Other/Unreported" = "All_Races",
 # note shown under the race input in both workflows
 race.note <- paste("Race is used to select population (SEER/DevCan) cancer rates.",
                    "These rates are the baseline for noncarriers and may also affect",
-                   "carrier estimates when gene-specific data are limited.",
+                   "carrier estimates.",
                    "If more than one category applies (e.g., Black and Hispanic),",
                    "choose the one closest to the person's self-reported race and",
                    "Hispanic origin.")

@@ -25,7 +25,7 @@ code is on `main`.
   categories it had before.
 - Both places show a note under the race input: race selects the population
   (SEER/DevCan) cancer rates, which are the noncarrier baseline and may also
-  affect carrier estimates where gene-specific data are limited.
+  affect carrier estimates.
 - Saved pedigrees are not converted. A person loads with the race Fam3PRO
   already used for them, so existing results do not change until someone selects
   a race and saves. The stored `NPPrace` and `NPPeth` columns are kept and
