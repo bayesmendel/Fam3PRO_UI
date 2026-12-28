@@ -79,17 +79,48 @@ min.parent.child.age.diff <- 10
 # sex choices
 sex.choices <- c(" "=" ", "Female"="Female", "Male"="Male")
 
-# race choices (different from Fam3PRO's race choices)
-rc.choices <- c("Other/Unreported/Mixed Race" = "All_Races",
+# race choices shown in both workflows; the values are the Fam3PRO race
+# categories (`Fam3PRO:::RACE_TYPES`), so the selection is what Fam3PRO receives
+race.choices <- c("All Races/Other/Unreported" = "All_Races",
+                  "American Indian/Alaskan Native" = "AIAN",
+                  "Asian/Pacific Islander" = "Asian",
+                  "Black" = "Black",
+                  "White" = "White",
+                  "Hispanic" = "Hispanic",
+                  "White Hispanic" = "WH",
+                  "White Non-Hispanic" = "WNH")
+
+# note shown under the race input in both workflows
+race.note <- paste("Race is used to select population (SEER/DevCan) cancer rates.",
+                   "These rates are the baseline for noncarriers and may also affect",
+                   "carrier estimates.",
+                   "If more than one category applies (e.g., Black and Hispanic),",
+                   "choose the one closest to the person's self-reported race and",
+                   "Hispanic origin.")
+
+# legacy race and ethnicity choices: no longer shown in the app, kept for the
+# stored `NPPrace`/`NPPeth` columns and for validating uploaded pedigrees
+rc.choices <- c("Other/Mixed Race/Unreported" = "All_Races",
                 "American Indian/Alaskan Native" = "AIAN",
                 "Asian/Pacific Islander" = "Asian",
                 "Black" = "Black",
                 "White" = "White")
-
-# ethnicity choices
-et.choices <- c("Unreported/Both" = "Other_Ethnicity",
+et.choices <- c("Both/Unreported" = "Other_Ethnicity",
                 "Hispanic" = "Hispanic", 
                 "Non-Hispanic" = "Non-Hispanic")
+
+# ancestry choices (values are Fam3PRO ancestry categories). `nonAJ` is the
+# default and comes first: in Fam3PRO it is the baseline category, covering
+# anyone who is neither Ashkenazi Jewish nor Italian, and unreported ancestry.
+# Its label avoids "non-Ashkenazi Jewish", which also reads as true of Italians.
+anc.choices <- c("Other/Unreported" = "nonAJ",
+                 "Ashkenazi Jewish" = "AJ",
+                 "Italian" = "Italian")
+
+# note shown under the ancestry input
+anc.note <- paste("Ancestry is used to select the BRCA1/BRCA2 allele frequencies.",
+                  "Select Ashkenazi Jewish or Italian only if the person reports",
+                  "that ancestry; otherwise keep the default.")
 
 #### Cancers ####
 # cancer choices from Fam3PRO

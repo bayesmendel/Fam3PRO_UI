@@ -8,6 +8,55 @@ Release tags: `ui-legacy-baseline` (retroactive historical snapshot) and
 `ui-2026-12-14` (current baseline). Tags are created after the corresponding
 code is on `main`.
 
+## Unreleased
+
+### Changed 2026-12-24
+
+- Race is now one dropdown with the Fam3PRO race categories, the same in the
+  "Carrier cancer risk" (without pedigree) tab and in the pedigree
+  demographics: "All Races/Other/Unreported", "American Indian/Alaskan Native",
+  "Asian/Pacific Islander", "Black", "White", "Hispanic", "White Hispanic" and
+  "White Non-Hispanic". What the user selects is what Fam3PRO receives.
+  **This changes the race Fam3PRO receives for some entries.** The separate
+  "Hispanic Ethnicity" input is gone; in the pedigree it previously turned
+  "White" with unreported ethnicity, and AIAN, Asian or Black with Hispanic
+  ethnicity, into "All_Races", losing the reported race. Plain "White" and
+  "Hispanic" can now be selected in the pedigree, and the carrier tab keeps the
+  categories it had before.
+- Both places show a note under the race input: race selects the population
+  (SEER/DevCan) cancer rates, which are the noncarrier baseline and may also
+  affect carrier estimates.
+- Saved pedigrees are not converted. A person loads with the race Fam3PRO
+  already used for them, so existing results do not change until someone selects
+  a race and saves. The stored `NPPrace` and `NPPeth` columns are kept and
+  filled from the selected race; the `race` column is authoritative. The
+  database structure is unchanged.
+- Ancestry in the pedigree is now a single choice: "Other/Unreported" (default),
+  "Ashkenazi Jewish" or "Italian". This replaces the "check all that apply"
+  checkboxes, where checking both Ashkenazi Jewish and Italian silently used
+  Ashkenazi Jewish only. The default is listed first, as for race, and its label
+  no longer says "Non-Ashkenazi Jewish", which also reads as true of Italian
+  families even though Fam3PRO treats Italian as a separate category with its
+  own allele frequencies. Saved pedigrees load with the same ancestry Fam3PRO
+  used before.
+- The pedigree demographics show a note under the ancestry input: ancestry
+  selects the BRCA1/BRCA2 allele frequencies, and Ashkenazi Jewish or Italian
+  should be selected only when reported. BRCA1 and BRCA2 are the only genes
+  whose allele frequencies differ by ancestry.
+- The "Carrier cancer risk" (without pedigree) tab no longer asks for ancestry:
+  ancestry only selects the BRCA1/BRCA2 allele frequencies used to estimate who
+  carries a variant, and in that tab the variant is already known. It now always
+  uses Fam3PRO's default ancestry (`nonAJ`).
+  **This lowers estimates for Ashkenazi Jewish and Italian users of that tab.**
+  The tab enters the other genes as untested and keeps `max.mut = 2`, so
+  Fam3PRO also allowed a small, ancestry-dependent chance of a second BRCA1 or
+  BRCA2 variant. For a fictional 40-year-old woman with a CHEK2 variant, net
+  ovarian risk to age 85 was 3.2% with Ashkenazi Jewish ancestry and is now
+  1.3%. Setting `max.mut = 1` there, so only the known variant is modelled, is
+  still open for discussion.
+- Added `app/tests/check-demographics.R` (offline checks of the race input, the
+  stored race columns, and the ancestry input).
+
 ## 2026-12-14 — Baseline snapshot of the current UI (`ui-2026-12-14`)
 
 This entry records the UI code as it stood on the maintainer's development

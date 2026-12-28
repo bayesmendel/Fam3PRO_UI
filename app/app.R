@@ -751,20 +751,16 @@ ui <- fixedPage(
                 # once a pedigree exists, show other demographic options
                 conditionalPanel("output.pedExists",
                   
-                  # race, ethnicity, and ancestry inputs
+                  # race and ancestry inputs
                   selectInput("race", label = h5("Race:"),
-                              choices = rc.choices,
-                              selected = "Other or Unreported",
+                              choices = race.choices,
+                              selected = "All_Races",
                               width = "45%"),
-                  selectInput("eth", label = h5("Hispanic Ethnicity:"),
-                              choices = et.choices,
-                              selected = "Other or Unreported",
-                              width = "45%"),
-                  h5("Ancestry (check all that apply):"),
-                  div(style = "margin-left:25px",
-                    checkboxInput("ancAJ", label = "Ashkenazi Jewish"),
-                    checkboxInput("ancIt", label = "Italian")
-                  )
+                  helpText(race.note),
+                  radioButtons("ancestry", label = h5("Ancestry:"),
+                               choices = anc.choices,
+                               selected = "nonAJ"),
+                  helpText(anc.note)
                 )
               ), # end of demographics tab
               
@@ -2782,7 +2778,7 @@ server <- function(input, output, session) {
       # demo
       shinyjs::enable("pedID")
       shinyjs::enable("Sex")
-      for(demo.var in c("pedID", "Sex", "Age", "isDead", "race", "eth", "ancAJ", "ancIt")){
+      for(demo.var in c("pedID", "Sex", "Age", "isDead", "race", "ancestry")){
         shinyjs::reset(demo.var)
       }
       
@@ -3989,7 +3985,7 @@ server <- function(input, output, session) {
     userPedsForCopyTo(updated.peds)
   })
   
-  # populate the age, race, ethnicity, and ancestry values in the pedigree whenever the user leaves the demographics tab
+  # populate the age, race, and ancestry values in the pedigree whenever the user leaves the demographics tab
   onDemoTab <- reactiveVal(TRUE)
   observeEvent(input$pedTabs, {
     
@@ -4000,8 +3996,9 @@ server <- function(input, output, session) {
       PED(popPersonData(tmp.ped = PED(), id = input$relSelect, 
                         cur.age = input$Age, is.dead = input$isDead,
                         sx = input$Sex,
-                        rc = input$race, et = input$eth, 
-                        an.aj = input$ancAJ, an.it = input$ancIt))
+                        rc = input$race,
+                        an.aj = identical(input$ancestry, "AJ"),
+                        an.it = identical(input$ancestry, "Italian")))
       
       # if the mother and father's information cannot be set individually yet (pedigree has not been visualized)
       # then assume they have the same background as the proband
