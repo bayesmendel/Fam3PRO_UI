@@ -18,8 +18,17 @@ code is on `main`.
 - Both workflows now label the options "Crude (accounts for competing
   mortality)" and "Net (assumes no competing mortality)". The values sent to
   Fam3PRO are unchanged, so results are unaffected; this is wording and
-  placement only. The "What do crude and net risk mean?" explanation in the
-  "Carrier cancer risk" tab is unchanged.
+  placement only.
+- The heading above the options in the Fam3PRO tab becomes "Risk type
+  ('net'):". It matches the "Risk type" wording of the "Carrier cancer risk"
+  tab and keeps the Fam3PRO parameter name, as the other settings do.
+- The "What do crude and net risk mean?" link is now shown in both workflows.
+  Its wording is unchanged and now lives in one place
+  (`riskTypeHelpModal()` in `app/R/f3p-utils.R`), so the two tabs cannot drift
+  apart.
+- New check `app/tests/check-risk-type.R`: both workflows show the same option
+  labels and help link, preselect crude (the Fam3PRO default, `net = FALSE`),
+  and still send `Crude`/`Net` and `crude`/`net` to the model.
 
 ## 2026-12-14 — Baseline snapshot of the current UI (`ui-2026-12-14`)
 

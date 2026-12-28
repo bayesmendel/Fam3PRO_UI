@@ -139,17 +139,7 @@ individualRiskServer <- function(id, authorized, workflow, goFull) {
       state$plot <- NULL; state$reference <- NULL; state$referenceStatus <- NULL
       state$settings <- NULL; state$status <- message
     }
-    observeEvent(input$riskHelp, {
-      showModal(modalDialog(title = "Crude and net cancer risk",
-        p("First choose a time period. For example, for someone aged 60, the point at age 80 describes the chance of developing that cancer between ages 60 and 80, not the chance each year."),
-        h4("Crude risk (default)"),
-        p("A crude risk of 60% by age 80 means that, among 100 people with the same characteristics at age 60, about 60 would be expected to develop that cancer before age 80 and before dying of another cause. This calculation allows for the possibility that some people die of other causes first."),
-        h4("Net risk"),
-        p("A net risk of 60% by age 80 means that, among 100 similar people aged 60, about 60 would be expected to develop that cancer by age 80 in a hypothetical situation where no one dies of other causes first."),
-        p("For the same starting group, the model might give a net risk of 60% and a crude risk of 50%. The crude estimate is lower because it allows for deaths from other causes. These numbers are illustrations, not results for your inputs; there is no fixed conversion between the two."),
-        p("A 60% risk is an estimate for a group of similar people, not a prediction that a particular person will or will not develop cancer."),
-        easyClose = TRUE, footer = modalButton("Close")))
-    })
+    observeEvent(input$riskHelp, { showModal(riskTypeHelpModal()) })
     output$diagnosisAges <- renderUI({
       codes <- input$cancerTypes
       tagList(lapply(codes, function(code) {
