@@ -59,7 +59,9 @@ individualRiskUI <- function(id) {
         )
       ),
 
-      radioButtons(ns("risk"), "Risk type", c("Crude" = "crude", "Net" = "net"), selected = "crude"),
+      radioButtons(ns("risk"), "Risk type",
+        c("Crude (accounts for competing mortality)" = "crude",
+          "Net (assumes no competing mortality)" = "net"), selected = "crude"),
       actionLink(ns("riskHelp"), "What do crude and net risk mean?"),
       p("Other genetic test results are treated as unknown."),
       actionButton(ns("run"), "Calculate future risk"),

@@ -1318,13 +1318,16 @@ ui <- fixedPage(
               )
             ),
             
-            # max.mut
-            h5("Maximum simultaneous mutations allowed per individual ('max.mut'):"),
-            selectInput("maxMut", label = NULL,
-                        choices = c("1","2","3"),
-                        selected = "2",
-                        width = "150px"),
-            
+            # net or crude
+            h5("Return net or crude future risk estimates ('net')?",
+               style = "margin-bottom: 20px"),
+            div(style = "margin-left:25px",
+              radioButtons("netOrCrude", label = NULL,
+                           selected = "Crude",
+                           choices = c("Crude (accounts for competing mortality)" = "Crude",
+                                       "Net (assumes no competing mortality)" = "Net"))
+            ),
+
             # age.by
             h5("Year interval for future cancer risk (1 to 10) ('age.by'):"),
             numericInput("ageBy", label = NULL,
@@ -1407,15 +1410,13 @@ ui <- fixedPage(
                              value = formals(Fam3PRO::Fam3PRO)$random.seed,
                              width = "150px"),
                 
-                # net
-                h5("Return net or crude future risk estimates ('net')?",
-                   style = "margin-bottom: 20px"),
-                div(style = "margin-left:25px",
-                  radioButtons("netOrCrude", label = NULL,
-                               selected = "Crude",
-                               choices = c("Crude", "Net"))
-                ),
-                
+                # max.mut
+                h5("Maximum simultaneous mutations allowed per individual ('max.mut'):"),
+                selectInput("maxMut", label = NULL,
+                            choices = c("1","2","3"),
+                            selected = "2",
+                            width = "150px"),
+
                 # reset settings to defaults
                 h5("Reset all settings to Fam3PRO default values"),
                 actionButton("resetFam3PROInputs", label = "Reset to Defaults",
