@@ -19,11 +19,13 @@ code is on `main`.
   Fam3PRO are unchanged.
 - Short gray notes explain the settings most relevant to genetic counselors:
   the year interval, and in "Advanced Settings" the model specification,
-  unknown race, unknown ancestry, interventions, and ignoring the proband's
-  germline results. These settings come first; the technical settings follow
-  unchanged. "Advanced Settings" opens with a bold "Note: most users can keep
-  these defaults.", styled like the other "Note:" lines in the app. The note
-  text is in `app/R/vars.R`.
+  unknown race, unknown ancestry, interventions, ignoring the proband's
+  germline results, and the maximum number of genes in which one person can
+  carry a pathogenic variant (`max.mut`, which GCs asked about; it moves up to
+  join these settings). These settings come first; the technical settings
+  follow unchanged. "Advanced Settings" opens with a bold "Note: most users
+  can keep these defaults.", styled like the other "Note:" lines in the app.
+  The note text is in `app/R/vars.R`.
 - New check `app/tests/check-settings.R`: basic and advanced settings, their
   order, and the position and style of each note.
 

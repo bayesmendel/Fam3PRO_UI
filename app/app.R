@@ -1385,6 +1385,14 @@ ui <- fixedPage(
                 ),
                 helpText(ignore.pb.germ.note),
                 
+                # max.mut
+                h5("Maximum simultaneous mutations allowed per individual ('max.mut'):"),
+                selectInput("maxMut", label = NULL,
+                            choices = c("1","2","3"),
+                            selected = "2",
+                            width = "150px"),
+                helpText(max.mut.note),
+                
                 # multiple variants in the BRCA1 and BRCA2 genes
                 h5("Consider multiple variants in the BRCA1 and BRCA2 genes ('use.mult.variants')?"),
                 div(style = "margin-left:25px",
@@ -1420,13 +1428,6 @@ ui <- fixedPage(
                              min = 1, max = NA, step = 1,
                              value = formals(Fam3PRO::Fam3PRO)$random.seed,
                              width = "150px"),
-                
-                # max.mut
-                h5("Maximum simultaneous mutations allowed per individual ('max.mut'):"),
-                selectInput("maxMut", label = NULL,
-                            choices = c("1","2","3"),
-                            selected = "2",
-                            width = "150px"),
 
                 # reset settings to defaults
                 h5("Reset all settings to Fam3PRO default values"),

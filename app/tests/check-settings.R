@@ -28,8 +28,8 @@ stopifnot(all(sapply(basic, id) > 0), all(sapply(basic, id) < advanced))
 # advanced settings, in order: model first, then the settings of interest to GCs,
 # then the technical ones
 adv <- c("modelSpec", "genes", "cancers", "unknownRace", "unknownAncestry",
-  "allowInter", "ignorePbGerm", "use.mult.variants", "breakloop",
-  "missAgeIters", "missAgeMaxIters", "randomSeed", "maxMut")
+  "allowInter", "ignorePbGerm", "maxMut", "use.mult.variants", "breakloop",
+  "missAgeIters", "missAgeMaxIters", "randomSeed")
 pos <- sapply(adv, id)
 stopifnot(all(pos > advanced), !is.unsorted(pos, strictly = TRUE))
 
@@ -40,7 +40,8 @@ stopifnot(note(age.by.note) > id("ageBy"), note(age.by.note) < advanced,
   note(unknown.race.note) > id("unknownRace"), note(unknown.race.note) < id("unknownAncestry"),
   note(unknown.anc.note) > id("unknownAncestry"), note(unknown.anc.note) < id("allowInter"),
   note(allow.inter.note) > id("allowInter"), note(allow.inter.note) < id("ignorePbGerm"),
-  note(ignore.pb.germ.note) > id("ignorePbGerm"), note(ignore.pb.germ.note) < id("use.mult.variants"))
+  note(ignore.pb.germ.note) > id("ignorePbGerm"), note(ignore.pb.germ.note) < id("maxMut"),
+  note(max.mut.note) > id("maxMut"), note(max.mut.note) < id("use.mult.variants"))
 
 # the technical settings have no note
 technical.notes <- regmatches(substring(html, id("use.mult.variants")),

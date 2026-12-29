@@ -289,6 +289,11 @@ ignore.pb.germ.note <- paste("When checked, the proband's own genetic test resul
                              "have estimated before testing. Relatives' results are",
                              "still used.")
 
+max.mut.note <- paste("The model lets each person carry pathogenic variants in up",
+                      "to this many genes at once (e.g., with 2, in one gene or in",
+                      "two, such as BRCA1 and CHEK2). Higher values make the",
+                      "analysis slower, especially for large pedigrees.")
+
 age.by.note <- paste("Future risk is shown every this many years from the",
                      "person's current age (e.g., with 5, a 42-year-old's risk",
                      "is shown at ages 47, 52, 57, ...).")
