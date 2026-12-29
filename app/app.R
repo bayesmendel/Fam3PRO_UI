@@ -1272,52 +1272,6 @@ ui <- fixedPage(
             # basic settings
             h4("Basic Settings"),
             
-            # model_spec
-            h5("Model Specification ('model_spec'):"),
-            selectInput("modelSpec", label = NULL, 
-                        selected = formals(Fam3PRO::Fam3PRO)$model_spec,
-                        choices = c("Custom", names(Fam3PRO:::MODELPARAMS)),
-                        width = "150px"),
-            
-            # show genes and cancer for a pre-specified model
-            conditionalPanel("input.modelSpec != 'Custom'",
-              h5("This model specification includes:", style = "margin-left:15px;margin-top:0px"),
-              div(style = "margin-left:25px;margin-top:10px",
-                textOutput("modSpecCancers")
-              ),
-              div(style = "margin-left:25px;margin-top:10px",
-                textOutput("modSpecGenes")
-              )
-            ),
-            
-            # let user select genes and cancers for a custom model
-            conditionalPanel("input.modelSpec == 'Custom'",
-              div(style = "margin-left:25px",
-                  
-                #  genes
-                h5("Custom Gene List ('genes'):"),
-                selectInput("genes", label = NULL,
-                            choices = Fam3PRO:::GENE_TYPES,
-                            multiple = T,
-                            width = "400px"),
-                div(style = "margin-left:25px;margin-top:-10px",
-                  checkboxInput("allGenes", label = "Select all genes",
-                                value = F)
-                ),
-                
-                # cancers
-                h5("Custom Cancer List ('cancers'):"),
-                selectInput("cancers", label = NULL,
-                            choices = setdiff(Fam3PRO:::CANCER_NAME_MAP$long, "Contralateral"),
-                            multiple = T,
-                            width = "400px"),
-                div(style = "margin-left:25px;margin-top:-10px",
-                  checkboxInput("allCancers", label = "Select all cancers",
-                                value = F)
-                )
-              )
-            ),
-            
             # net or crude
             h5("Risk type ('net'):",
                style = "margin-bottom: 20px"),
@@ -1337,6 +1291,7 @@ ui <- fixedPage(
                          value = formals(Fam3PRO::Fam3PRO)$age.by,
                          width = "150px"),
             textOutput("validYearInterval"),
+            helpText(age.by.note),
             br(),
             
             # advanced settings
@@ -1348,12 +1303,63 @@ ui <- fixedPage(
                 # impute.missing.ages, database, 
                 # plusBCRAT, bcrat.vars, rr.bcrat, rr.pop
                 
+                # note shown at the top of the advanced settings
+                helpText(adv.settings.note),
+                
+                # model_spec
+                h5("Model Specification ('model_spec'):"),
+                selectInput("modelSpec", label = NULL, 
+                            selected = formals(Fam3PRO::Fam3PRO)$model_spec,
+                            choices = c("Custom", names(Fam3PRO:::MODELPARAMS)),
+                            width = "150px"),
+                helpText(model.spec.note),
+                
+                # show genes and cancer for a pre-specified model
+                conditionalPanel("input.modelSpec != 'Custom'",
+                  h5("This model specification includes:", style = "margin-left:15px;margin-top:0px"),
+                  div(style = "margin-left:25px;margin-top:10px",
+                    textOutput("modSpecCancers")
+                  ),
+                  div(style = "margin-left:25px;margin-top:10px",
+                    textOutput("modSpecGenes")
+                  )
+                ),
+                
+                # let user select genes and cancers for a custom model
+                conditionalPanel("input.modelSpec == 'Custom'",
+                  div(style = "margin-left:25px",
+                      
+                    #  genes
+                    h5("Custom Gene List ('genes'):"),
+                    selectInput("genes", label = NULL,
+                                choices = Fam3PRO:::GENE_TYPES,
+                                multiple = T,
+                                width = "400px"),
+                    div(style = "margin-left:25px;margin-top:-10px",
+                      checkboxInput("allGenes", label = "Select all genes",
+                                    value = F)
+                    ),
+                    
+                    # cancers
+                    h5("Custom Cancer List ('cancers'):"),
+                    selectInput("cancers", label = NULL,
+                                choices = setdiff(Fam3PRO:::CANCER_NAME_MAP$long, "Contralateral"),
+                                multiple = T,
+                                width = "400px"),
+                    div(style = "margin-left:25px;margin-top:-10px",
+                      checkboxInput("allCancers", label = "Select all cancers",
+                                    value = F)
+                    )
+                  )
+                ),
+                
                 # unknown.race
                 h5("Assume all unknown races to be ('unknown.race'):"),
                 selectInput("unknownRace", label = NULL,
                             selected = Fam3PRO:::UNKNOWN_RACE,
                             choices = Fam3PRO:::RACE_TYPES,
                             width = "150px"),
+                helpText(unknown.race.note),
                 
                 # unknown.ancestry
                 h5("Assume all unknown ancestries to be ('unknown.ancestry'):"),
@@ -1361,6 +1367,7 @@ ui <- fixedPage(
                             selected = Fam3PRO:::UNKNOWN_ANCESTRY,
                             choices = Fam3PRO:::ANCESTRY_TYPES,
                             width = "150px"),
+                helpText(unknown.anc.note),
                 
                 # allow.intervention
                 h5("Should cancer prevention risk modifiers be considered ('allow.intervention')?"),
@@ -1368,6 +1375,7 @@ ui <- fixedPage(
                   checkboxInput("allowInter", label = "Allow Interventions", 
                                 value = formals(Fam3PRO::Fam3PRO)$allow.intervention)
                 ),
+                helpText(allow.inter.note),
                 
                 # ignore.proband.germ
                 h5("Should the proband's germline testing results be ignored ('ignore.proband.germ')?"),
@@ -1375,6 +1383,7 @@ ui <- fixedPage(
                   checkboxInput("ignorePbGerm", label = "Ignore Germline Results", 
                                 value = formals(Fam3PRO::Fam3PRO)$ignore.proband.germ)
                 ),
+                helpText(ignore.pb.germ.note),
                 
                 # multiple variants in the BRCA1 and BRCA2 genes
                 h5("Consider multiple variants in the BRCA1 and BRCA2 genes ('use.mult.variants')?"),
@@ -1383,7 +1392,7 @@ ui <- fixedPage(
                                   value = formals(Fam3PRO::Fam3PRO)$use.mult.variants)
                 ),
                 
-                # multiple variants in the BRCA1 and BRCA2 genes
+                # breakloop
                 h5("Allow Fam3PRO to automatically detect loops in the pedigree and breaks
                    them by creating clone entries where necessary ('breakloop')?"),
                 div(style = "margin-left:25px",

@@ -10,6 +10,22 @@ code is on `main`.
 
 ## Unreleased
 
+### Changed 2026-12-29
+
+- Fewer settings up front in the Fam3PRO tab. "Basic Settings" now holds only
+  the risk type and the year interval. The model specification, with its
+  summary of included genes and cancers and the custom gene and cancer lists,
+  moves to the top of "Advanced Settings". Defaults and the values sent to
+  Fam3PRO are unchanged.
+- Short gray notes explain the settings most relevant to genetic counselors:
+  the year interval, and in "Advanced Settings" the model specification,
+  unknown race, unknown ancestry, interventions, and ignoring the proband's
+  germline results. "Advanced Settings" opens with "Most users can keep these
+  defaults." These settings come first; the technical settings follow
+  unchanged. The note text is in `app/R/vars.R`.
+- New check `app/tests/check-settings.R`: basic and advanced settings, their
+  order, and the position of each note.
+
 ### Changed 2026-12-28
 
 - The crude/net choice is easier to find and read. In the Fam3PRO tab it moves

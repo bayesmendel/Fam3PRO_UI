@@ -263,5 +263,32 @@ zygMUTYHplp <- "Hetero"
 # zygosity choices
 zyg.choices <- c("Unk","Homo","Hetero")
 
+#### Fam3PRO settings ####
+# notes shown under the settings of the Fam3PRO tab
+adv.settings.note <- "Most users can keep these defaults."
 
+model.spec.note <- paste("Selects the genes and cancers included in the model.",
+                         "The default, Fam3PRO22, is the largest model",
+                         "(22 genes, 18 cancers); choose Custom only to restrict",
+                         "the analysis to specific genes or cancers.")
 
+unknown.race.note <- "Race used for anyone in the pedigree whose race is not recorded."
+
+unknown.anc.note <- paste("Ancestry used for anyone in the pedigree whose ancestry",
+                          "is not recorded. It only affects the BRCA1/BRCA2",
+                          "allele frequencies.")
+
+allow.inter.note <- paste("When checked, risk-reducing surgeries entered for a person",
+                          "(mastectomy, hysterectomy, oophorectomy) are taken into",
+                          "account. Uncheck to estimate risk as if no surgery had",
+                          "been done.")
+
+ignore.pb.germ.note <- paste("When checked, the proband's own genetic test results are",
+                             "not used, so the estimates reflect personal and family",
+                             "history only, for example to see what the model would",
+                             "have estimated before testing. Relatives' results are",
+                             "still used.")
+
+age.by.note <- paste("Future risk is shown every this many years from the",
+                     "person's current age (e.g., with 5, a 42-year-old's risk",
+                     "is shown at ages 47, 52, 57, ...).")
