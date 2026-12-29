@@ -1319,16 +1319,14 @@ ui <- fixedPage(
             ),
             
             # net or crude
-            h5("Risk type ('net'):",
+            h5("Return net or crude future risk estimates ('net')?",
                style = "margin-bottom: 20px"),
             div(style = "margin-left:25px",
               radioButtons("netOrCrude", label = NULL,
                            selected = "Crude",
                            choices = c("Crude (accounts for competing mortality)" = "Crude",
-                                       "Net (assumes no competing mortality)" = "Net")),
-              actionLink("netOrCrudeHelp", "What do crude and net risk mean?")
+                                       "Net (assumes no competing mortality)" = "Net"))
             ),
-            br(),
 
             # age.by
             h5("Year interval for future cancer risk (1 to 10) ('age.by'):"),
@@ -5893,9 +5891,6 @@ server <- function(input, output, session) {
                        "randomSeed", "netOrCrude")
     for(si in settingInputs){ shinyjs::reset(si) }
   })
-  
-  # explain crude and net future risk
-  observeEvent(input$netOrCrudeHelp, { showModal(riskTypeHelpModal()) })
   
   # clear genes and cancers when the model specification is not custom
   observeEvent(input$modelSpec, {
