@@ -1,6 +1,7 @@
 # Run from the app directory: source("tests/check-settings.R")
 # Offline check of the Fam3PRO settings panel: which settings are basic, the
-# order of the advanced settings, and the gray notes shown under them.
+# order of the advanced settings, the bold note that opens them, and the
+# gray notes shown under individual settings.
 library(Fam3PRO)
 library(shiny)
 library(shinyBS)
@@ -17,6 +18,7 @@ html <- as.character(eval(parse(text = paste0("tagList(", block, ")"))))
 at <- function(x) regexpr(x, html, fixed = TRUE)[1]
 id <- function(x) at(paste0('id="', x, '"'))
 note <- function(x) at(paste0('<span class="help-block">', htmltools::htmlEscape(x), "</span>"))
+bold.note <- function(x) at(paste0("<h5>", htmltools::htmlEscape(x), "</h5>"))
 advanced <- at("Advanced Settings")
 
 # basic settings: only risk type and the year interval
@@ -33,7 +35,7 @@ stopifnot(all(pos > advanced), !is.unsorted(pos, strictly = TRUE))
 
 # gray notes: each sits right under its setting and before the next one
 stopifnot(note(age.by.note) > id("ageBy"), note(age.by.note) < advanced,
-  note(adv.settings.note) > advanced, note(adv.settings.note) < id("modelSpec"),
+  bold.note(adv.settings.note) > advanced, bold.note(adv.settings.note) < id("modelSpec"),
   note(model.spec.note) > id("modelSpec"), note(model.spec.note) < id("genes"),
   note(unknown.race.note) > id("unknownRace"), note(unknown.race.note) < id("unknownAncestry"),
   note(unknown.anc.note) > id("unknownAncestry"), note(unknown.anc.note) < id("allowInter"),

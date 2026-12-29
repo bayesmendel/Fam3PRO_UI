@@ -1304,7 +1304,7 @@ ui <- fixedPage(
                 # plusBCRAT, bcrat.vars, rr.bcrat, rr.pop
                 
                 # note shown at the top of the advanced settings
-                helpText(adv.settings.note),
+                h5(adv.settings.note),
                 
                 # model_spec
                 h5("Model Specification ('model_spec'):"),

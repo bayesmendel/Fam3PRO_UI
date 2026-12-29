@@ -265,7 +265,7 @@ zyg.choices <- c("Unk","Homo","Hetero")
 
 #### Fam3PRO settings ####
 # notes shown under the settings of the Fam3PRO tab
-adv.settings.note <- "Most users can keep these defaults."
+adv.settings.note <- "Note: most users can keep these defaults."
 
 model.spec.note <- paste("Selects the genes and cancers included in the model.",
                          "The default, Fam3PRO22, is the largest model",
