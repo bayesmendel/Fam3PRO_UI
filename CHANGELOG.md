@@ -21,8 +21,7 @@ code is on `main`.
   the year interval, and in "Advanced Settings" the model specification,
   unknown race, unknown ancestry, interventions, ignoring the proband's
   germline results, and the maximum number of genes in which one person can
-  carry a pathogenic variant (`max.mut`, which GCs asked about; it moves up to
-  join these settings). These settings come first; the technical settings
+  carry a pathogenic variant. These settings come first; the technical settings
   follow unchanged. "Advanced Settings" opens with a bold "Note: most users
   can keep these defaults.", styled like the other "Note:" lines in the app.
   The note text is in `app/R/vars.R`.
