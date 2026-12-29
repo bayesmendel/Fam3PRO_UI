@@ -8,19 +8,6 @@ Release tags: `ui-legacy-baseline` (retroactive historical snapshot) and
 `ui-2026-12-14` (current baseline). Tags are created after the corresponding
 code is on `main`.
 
-## Unreleased
-
-### Changed 2026-12-28
-
-- The crude/net choice is easier to find and read. In the Fam3PRO tab it moves
-  from the collapsed "Advanced Settings", where it was the last item, up into
-  "Basic Settings". `max.mut` moves the other way, into "Advanced Settings".
-- Both workflows now label the options "Crude (accounts for competing
-  mortality)" and "Net (assumes no competing mortality)". The values sent to
-  Fam3PRO are unchanged, so results are unaffected; this is wording and
-  placement only. The "What do crude and net risk mean?" explanation in the
-  "Carrier cancer risk" tab is unchanged.
-
 ## 2026-12-14 — Baseline snapshot of the current UI (`ui-2026-12-14`)
 
 This entry records the UI code as it stood on the maintainer's development
